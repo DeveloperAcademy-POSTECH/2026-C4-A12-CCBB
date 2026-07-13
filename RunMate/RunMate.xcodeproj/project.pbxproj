@@ -50,6 +50,11 @@
 			path = RunMateWatch;
 			sourceTree = "<group>";
 		};
+		90252B11300501F800354A55 /* Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Models;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -73,6 +78,7 @@
 		29486B9B3004C4ED005D73AB = {
 			isa = PBXGroup;
 			children = (
+				90252B11300501F800354A55 /* Models */,
 				29486BA63004C4ED005D73AB /* RunMate */,
 				29486BCA3004C945005D73AB /* RunMateWatch */,
 				29486BA53004C4ED005D73AB /* Products */,
@@ -107,6 +113,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				29486BA63004C4ED005D73AB /* RunMate */,
+				90252B11300501F800354A55 /* Models */,
 			);
 			name = RunMate;
 			packageProductDependencies = (
