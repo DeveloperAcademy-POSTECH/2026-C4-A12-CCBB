@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PhoneRunningView: View {
     @StateObject private var viewModel = PhoneRunningViewModel()
-    let targetDistance = Checkpoint.suwon.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
+    let targetDistance = 0.1 // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
     
     var body: some View {
         ZStack {
@@ -30,25 +30,26 @@ struct PhoneRunningView: View {
                     .padding(.horizontal, 24)
                     
                     Text("서울")
-                        .font(.system(size: 28, weight: .bold))
+                        .font(.title).bold()
                         .foregroundColor(.white)
                 }
                 .padding(.top, 60)
                 
                 Spacer()
                 
-                // [중앙] 실시간 거리 표시
+                // 실시간 km
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(String(format: "%.2f", viewModel.liveRunningData.distanceKM)) // 소수점 두 자리
-                        .font(.system(size: 72, weight: .bold))
+                        .font(.system(size: 72, weight: .bold, design: .default))
                         .foregroundColor(.white)
                     
                     Text("km")
-                        .font(.system(size: 24, weight: .semibold))
+                        .font(.title2).bold()
                         .foregroundColor(.white)
                 }
                 
                 // 캐릭터
+                // 추후 상황마다 분기 처리 필요!
                 Image("character_mockup")
                     .resizable()
                     .scaledToFit()
@@ -57,7 +58,6 @@ struct PhoneRunningView: View {
                 
                 Spacer()
                 
-                // [하단] 제어 버튼 인터페이스
                 HStack(spacing: 16) {
                     // 일시정지 버튼
                     Button(action: {
@@ -69,22 +69,11 @@ struct PhoneRunningView: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 38)
                             .cornerRadius(30)
-//                            .background(
-//                                LinearGradient(
-//                                    colors: [Color.white.opacity(0.22), Color.white.opacity(0.06)],
-//                                    startPoint: .topLeading, endPoint: .bottomTrailing
-//                                )
-//                            )
-//                            .cornerRadius(30)
-//                            .overlay(
-//                                RoundedRectangle(cornerRadius: 30)
-//                                    .stroke(Color.white.opacity(0.3), lineWidth: 1.5)
-//                            )
                     }
                     .buttonStyle(.glass)
                     
                     
-                    // 러닝 종료 버튼 (불투명 흰색 스타일)
+                    // 러닝 종료 버튼
                     Button(action: {
                         viewModel.stopRunningOnPhone()
                     }) {
@@ -109,7 +98,7 @@ struct PhoneRunningView: View {
     }
 }
 
-// MARK: - 📏 실시간 계산형 상단 프로그레스 바
+// 프로그레스 바 - 실시간 계산
 struct CustomProgressBar: View {
     var currentValue: Double
     var targetValue: Double
@@ -128,11 +117,11 @@ struct CustomProgressBar: View {
                     .fill(Color.white.opacity(0.2))
                     .frame(height: 6)
                 
-                // 게이지 바 (흰색 실선이 채워지는 영역)
+                // 게이지 바
                 Capsule()
                     .fill(Color.white)
                     .frame(width: geometry.size.width * progressRatio, height: 6)
-                    // 값이 바뀔 때 스무스하게 차오르는 애니메이션 효과 적용
+                    // 값이 바뀔 때 스무스하게 
                     .animation(.linear(duration: 0.5), value: currentValue)
             }
         }
