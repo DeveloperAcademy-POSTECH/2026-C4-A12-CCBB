@@ -8,26 +8,21 @@
 import SwiftUI
 
 struct PhoneRunningView: View {
-    // 실시간 데이터를 관찰할 뷰모델 (HealthKit 및 위치 데이터가 연동되는 변수)
     @StateObject private var viewModel = PhoneRunningViewModel()
-    
-    // 목표 체크포인트 거리 설정 (예: 10km 미션)
-    let targetDistance: Double = 10.0
+    let targetDistance = Checkpoint.suwon.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
     
     var body: some View {
         ZStack {
-            // 1. 배경 이미지 (전체 화면 꽉 차게)
+            // 배경 이미지 - 체크포인트 따라 바뀌도록 설계 필요
             Image("SEOUL")
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
             
-            // 2. 메인 UI 요소 레이어
             VStack(spacing: 0) {
-                
-                // [상단] 프로그레스 바 & 지역 텍스트 영역
+                // 프로그레스 바 & 지역 이름
                 VStack(spacing: 20) {
-                    // 커스텀 프로그레스 바 (현재 거리 / 목표 거리)
+                    // (현재 거리 / 목표 거리)
                     CustomProgressBar(
                         currentValue: viewModel.liveRunningData.distanceKM,
                         targetValue: targetDistance

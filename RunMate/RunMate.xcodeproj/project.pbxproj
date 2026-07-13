@@ -39,6 +39,16 @@
 		29486BC93004C944005D73AB /* RunMateWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RunMateWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		90283A5C30052BE300C583ED /* Exceptions for "Models" folder in "RunMateWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Checkpoint.swift,
+			);
+			target = 29486BC83004C944005D73AB /* RunMateWatch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		29486BA63004C4ED005D73AB /* RunMate */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -52,6 +62,9 @@
 		};
 		90252B11300501F800354A55 /* Models */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				90283A5C30052BE300C583ED /* Exceptions for "Models" folder in "RunMateWatch" target */,
+			);
 			path = Models;
 			sourceTree = "<group>";
 		};
