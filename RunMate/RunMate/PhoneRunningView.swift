@@ -17,7 +17,7 @@ struct PhoneRunningView: View {
     var body: some View {
         ZStack {
             // 1. 배경 이미지 (전체 화면 꽉 차게)
-            Image("SEOUL") // 👈 준비하신 서울 야경 배경 이미지명 입력
+            Image("SEOUL")
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
@@ -38,14 +38,13 @@ struct PhoneRunningView: View {
                         .font(.system(size: 28, weight: .bold))
                         .foregroundColor(.white)
                 }
-                .padding(.top, 20)
+                .padding(.top, 60)
                 
                 Spacer()
                 
                 // [중앙] 실시간 거리 표시
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    // 실시간 소수점 2자리 거리 반영
-                    Text(String(format: "%.2f", viewModel.liveRunningData.distanceKM))
+                    Text(String(format: "%.2f", viewModel.liveRunningData.distanceKM)) // 소수점 두 자리
                         .font(.system(size: 72, weight: .bold))
                         .foregroundColor(.white)
                     
@@ -54,53 +53,62 @@ struct PhoneRunningView: View {
                         .foregroundColor(.white)
                 }
                 
-                // [중앙 하단] 캐릭터 목업 이미지
-                Image("running_character_mockup") // 👈 디자인 시안의 하얀 캐릭터 이미지명 입력
+                // 캐릭터
+                Image("character_mockup")
                     .resizable()
                     .scaledToFit()
-                    .frame(height: 180) // 시안 비율에 맞게 높이 조절
+                    .frame(height: 180)
                     .padding(.top, 20)
                 
                 Spacer()
                 
                 // [하단] 제어 버튼 인터페이스
                 HStack(spacing: 16) {
-                    // 일시정지 버튼 (반투명 스타일)
+                    // 일시정지 버튼
                     Button(action: {
-                        // 일시정지 로직 트리거
+                        // need action
                     }) {
                         Text("일시정지")
-                            .font(.system(size: 18, weight: .medium))
+                            .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 60)
-                            .background(Color.white.opacity(0.15))
+                            .frame(height: 38)
                             .cornerRadius(30)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 30)
-                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
-                            )
+//                            .background(
+//                                LinearGradient(
+//                                    colors: [Color.white.opacity(0.22), Color.white.opacity(0.06)],
+//                                    startPoint: .topLeading, endPoint: .bottomTrailing
+//                                )
+//                            )
+//                            .cornerRadius(30)
+//                            .overlay(
+//                                RoundedRectangle(cornerRadius: 30)
+//                                    .stroke(Color.white.opacity(0.3), lineWidth: 1.5)
+//                            )
                     }
+                    .buttonStyle(.glass)
+                    
                     
                     // 러닝 종료 버튼 (불투명 흰색 스타일)
                     Button(action: {
                         viewModel.stopRunningOnPhone()
                     }) {
                         Text("러닝 종료")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.headline)
                             .foregroundColor(.black)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 60)
+                            .frame(height: 52)
                             .background(Color.white)
                             .cornerRadius(30)
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 24)
+                .padding(.bottom, 32)
             }
         }
         .onAppear {
             // 화면이 나타나면 테스트용 혹은 실제 측정 시작
+            viewModel.requestAuthorization()
             viewModel.startRunningOnPhone()
         }
     }
@@ -137,7 +145,6 @@ struct CustomProgressBar: View {
     }
 }
 
-// MARK: - プレビュー (미리보기)
 #Preview {
     PhoneRunningView()
 }
