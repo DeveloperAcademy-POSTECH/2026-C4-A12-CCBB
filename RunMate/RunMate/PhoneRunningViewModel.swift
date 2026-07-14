@@ -14,6 +14,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     @Published var workoutList: [RunningData] = []
     @Published var liveRunningData: RunningData = RunningData()
     @Published var isWorkoutRunning = false
+    @Published var runningStatus: RunningStatus = .ready
     
     private let healthStore = HKHealthStore()
     private var cancellables = Set<AnyCancellable>()
@@ -35,7 +36,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             .store(in: &cancellables)
     }
     
-    // ⭐️ 공유 권한 요청에 share(쓰기) 권한 명시 추가 (세션 시작을 위해 필수)
+    //  공유 권한 요청에 share(쓰기) 권한 명시 추가 (세션 시작을 위해 필수)
     func requestAuthorization() {
         let typesToRead: Set = [
             HKQuantityType.workoutType(),
@@ -254,7 +255,20 @@ extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
     
     // HKWorkoutSessionDelegate - 운동 세션 상태가 변할 때 호출되는 함수
     func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState, from fromState: HKWorkoutSessionState, date: Date) {
-        // 세션 상태 추적용
+        DispatchQueue.main.async {
+            switch toState {
+            case .running:
+                self.runningStatus = .start
+                self.isWorkoutRunning = true
+            case .paused:
+                self.runningStatus = .pause
+            case .ended:
+                self.runningStatus = .stop
+                self.isWorkoutRunning = false
+            default :
+                break
+            }
+        }
     }
     
     // HKWorkoutSessionDelegate - 운동 세션 중 에러가 났을 때 호출되는 함수
