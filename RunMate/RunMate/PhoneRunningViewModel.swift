@@ -10,7 +10,6 @@ import HealthKit
 import Combine
 import WatchConnectivity
 
-// ⭐️ 변경: HKWorkoutSessionDelegate 및 HKLiveWorkoutBuilderDelegate 프로토콜 채택을 위해 NSObject 상속 필수
 class PhoneRunningViewModel: NSObject, ObservableObject {
     @Published var workoutList: [RunningData] = []
     @Published var liveRunningData: RunningData = RunningData()
@@ -19,7 +18,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     private let healthStore = HKHealthStore()
     private var cancellables = Set<AnyCancellable>()
     
-    // ⭐️ 추가: HKWorkoutSession 관련 핵심 핵심 객체들
+    // HKWorkoutSession
     private var workoutSession: HKWorkoutSession?
     private var workoutBuilder: HKLiveWorkoutBuilder?
     
@@ -46,7 +45,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         ]
         
         let typesToShare: Set = [
-            HKQuantityType.workoutType() // 👈 세션을 생성하려면 런타임에 운동 쓰기 권한이 동반되어야 합니다.
+            HKQuantityType.workoutType() // 세션 생성 위해 런타임에 운동 쓰기 권한 동반 필요
         ]
         
         DispatchQueue.main.async {
@@ -59,7 +58,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     }
     
     func fetchRunningHistory() {
-        let runningPredicate = HKQuery.predicateForWorkouts(with: .running)
+        let runningPredicate = HKQuery.predicateForWorkouts(with: .running) // 러닝 기록만
         let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
         
         let query = HKSampleQuery(
@@ -72,22 +71,42 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             
             DispatchQueue.main.async {
                 self.workoutList = workouts.map { workout in
+                    // 날짜
                     let formatter = DateFormatter()
                     formatter.dateFormat = "yyyy년 M월 d일 HH:mm"
                     let dateStr = formatter.string(from: workout.startDate)
                     
+                    // 달린 시간
                     let totalSeconds = Int(workout.duration)
                     let mins = totalSeconds / 60
                     let secs = totalSeconds % 60
                     let durationStr = String(format: "%02d:%02d", mins, secs)
                     
+                    // 달린 거리
                     let distanceMeter = workout.totalDistance?.doubleValue(for: .meter()) ?? 0
                     let distanceKM = distanceMeter / 1000.0
+                    
+                    // 평균 페이스 계산
+                    var paceStr = "-'- \"" // 거리가 없거나 오류일 때의 기본 표시
+                    if distanceKM > 0 {
+                        // 총 시간(분 단위 소수점) / 총 거리(km)
+                        let totalMinutes = Double(totalSeconds) / 60.0
+                        let paceValue = totalMinutes / distanceKM
+                        
+                        let paceMins = Int(paceValue)
+                        let paceSecs = Int((paceValue - Double(paceMins)) * 60.0)
+                        
+                        // 페이스가 너무 비현실적으로 늘어나는 것 방지 (예: 멈춰있었을 때)
+                        if paceMins < 60 {
+                            paceStr = String(format: "%d'%02d\"", paceMins, paceSecs)
+                        }
+                    }
                     
                     return RunningData(
                         dateString: dateStr,
                         durationString: durationStr,
-                        distanceKM: distanceKM
+                        distanceKM: distanceKM,
+                        paceString: paceStr
                     )
                 }
             }
@@ -95,10 +114,9 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         healthStore.execute(query)
     }
     
-    // MARK: - 🏃‍♂️ HKWorkoutSession 기반 러닝 제어 함수
-    
+    // MARK: HKWorkoutSession 기반 러닝 제어 함수
+    // 러닝 시작
     func startRunningOnPhone() {
-        // 기존 상태 세팅 초기화
         secondsElapsed = 0
         totalDistanceKM = 0.0
         
@@ -123,7 +141,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             workoutSession?.startActivity(with: startDate)
             workoutBuilder?.beginCollection(withStart: startDate) { success, error in
                 if success {
-                    print("✅ 아이폰 실시간 HKWorkoutSession 데이터 수집 개시 완료")
+                    print("아이폰 실시간 HKWorkoutSession 데이터 수집 개시 완료")
                 }
             }
             
@@ -135,10 +153,11 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             startTimer()
             
         } catch {
-            print("❌ HKWorkoutSession 생성 실패: \(error.localizedDescription)")
+            print("HKWorkoutSession 생성 실패: \(error.localizedDescription)")
         }
     }
     
+    // 러닝 종료
     func stopRunningOnPhone() {
         timer?.invalidate()
         
@@ -162,6 +181,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         sendStopSignalToWatch()
     }
     
+    // 타이머 시작
     private func startTimer() {
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
@@ -180,15 +200,14 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         guard WCSession.default.activationState == .activated else { return }
         let command = ["command": "STOP_WORKOUT"]
         WCSession.default.sendMessage(command, replyHandler: nil) { error in
-            print("❌ 워치로 정지 신호 전달 실패: \(error.localizedDescription)")
+            print("워치로 정지 신호 전달 실패: \(error.localizedDescription)")
         }
     }
 }
 
-// MARK: - 🎛️ HKWorkoutSession & LiveWorkoutBuilder 델리게이트 스펙 확장
+// MARK: HKWorkoutSession & LiveWorkoutBuilder 델리게이트 스펙 확장
 extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
-    
-    // 1️⃣ [필수] 실시간으로 새로운 건강 데이터(거리, 심박수 등)가 들어올 때 호출되는 함수
+    // 실시간으로 새로운 건강 데이터가 들어올 때 호출되는 함수
     func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
         guard let distanceType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning) else { return }
         
@@ -228,18 +247,18 @@ extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
         }
     }
     
-    // 2️⃣ [필수] 운동 중 이벤트(일시정지, 재개 등)가 발생했을 때 호출되는 함수 (이름/구조 정확히 일치 필요)
+    // 운동 중 이벤트가 발생했을 때 호출되는 함수
     func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {
         // 이벤트 런타임 핸들링이 필요 없을 경우 비워두어도 프로토콜은 만족합니다.
     }
     
-    // 3️⃣ [필수] HKWorkoutSessionDelegate - 운동 세션 상태가 변할 때 호출되는 함수
+    // HKWorkoutSessionDelegate - 운동 세션 상태가 변할 때 호출되는 함수
     func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState, from fromState: HKWorkoutSessionState, date: Date) {
         // 세션 상태 추적용
     }
     
-    // 4️⃣ [필수] HKWorkoutSessionDelegate - 운동 세션 중 에러가 났을 때 호출되는 함수
+    // HKWorkoutSessionDelegate - 운동 세션 중 에러가 났을 때 호출되는 함수
     func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
-        print("❌ 런타임 운동 세션 에러 발생: \(error.localizedDescription)")
+        print(" 런타임 운동 세션 에러 발생: \(error.localizedDescription)")
     }
 }
