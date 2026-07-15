@@ -75,7 +75,6 @@ struct HomeView: View {
                         .stroke(Color.white.opacity(0.2), lineWidth: 1)
                 )
             }
-            .padding(20)
         }
         
     }
