@@ -15,6 +15,8 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     @Published var liveRunningData: RunningData = RunningData()
     @Published var isWorkoutRunning = false
     @Published var runningStatus: RunningStatus = .ready
+    @Published var countdownSeconds: Int = 3 // 실시간 카운트다운 숫자 (3, 2, 1)
+    @Published var isCountingDown: Bool = false // 카운트다운 화면을 띄울지 여부
     
     private let healthStore = HKHealthStore()
     private var cancellables = Set<AnyCancellable>()
@@ -202,6 +204,30 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         let command = ["command": "STOP_WORKOUT"]
         WCSession.default.sendMessage(command, replyHandler: nil) { error in
             print("워치로 정지 신호 전달 실패: \(error.localizedDescription)")
+        }
+    }
+    
+    // 사용자가 메인 뷰에서 '러닝 시작'을 누르면 호출되는 함수
+    func prepareAndStartCountdown() {
+        self.countdownSeconds = 3
+        self.isCountingDown = true
+        
+        // 1초마다 카운팅하는 전용 타이머 작동
+        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] countdownTimer in
+            guard let self = self else { return }
+            
+            DispatchQueue.main.async {
+                if self.countdownSeconds > 1 {
+                    self.countdownSeconds -= 1
+                } else {
+                    // 3, 2, 1 카운트다운이 완전히 종료된 시점 (0초가 되기 직전)
+                    countdownTimer.invalidate() // 카운트다운 타이머 정지
+                    self.isCountingDown = false // 카운트다운 오버레이 닫기
+                    
+                    // 실제 HealthKit 세션 및 러닝 데이터 수집 시작!
+                    self.startRunningOnPhone()
+                }
+            }
         }
     }
 }
