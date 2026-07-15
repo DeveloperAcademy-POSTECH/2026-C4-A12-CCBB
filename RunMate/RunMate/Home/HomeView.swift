@@ -10,6 +10,8 @@ import SwiftUI
 struct HomeView: View {
     let myTotalDistanceKM: Double
     let friendTotalDistanceKM: Double
+  //  let cloudManager = CloudKitManager()
+    
     
     private var totalDistanceKM: Double {
         myTotalDistanceKM + friendTotalDistanceKM
@@ -25,8 +27,20 @@ struct HomeView: View {
     
     var body: some View {
         ZStack{
-            Color(hex: 0x121212).ignoresSafeArea()
-            VStack {
+            Image("SEOUL") // Assets에 넣은 이미지 이름
+                .resizable()         // 이미지를 화면 크기에 맞게 조절 가능하도록 설정
+            //   .scaledToFill()      // 비율을 유지하면서 화면에 꽉 차게 덮기
+                .ignoresSafeArea()   // 위쪽 노치와 아래쪽 홈바 영역까지 무시하고 꽉 채우기
+            VStack (spacing:0) {
+                Text("\(Checkpoint.currentLocation(totalDistanceKM: totalDistanceKM).rawValue)")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.system(size: 35, weight: .semibold))
+                    .foregroundColor(.white)
+                    .padding(.vertical,10)
+                    .padding(.horizontal,20)
+                
+                Spacer()
+                
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(nextLocationName)까지 남은 거리")
                         .font(.system(size: 16, weight: .medium))
@@ -64,17 +78,104 @@ struct HomeView: View {
                 // 🎨 카드 스타일링 핵심
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                    // 사진의 채우기 10% 적용
-                        .fill(Color.white.opacity(0.1))
-                    // iOS 기본 배경 흐림(블러) 효과
                         .background(.ultraThinMaterial)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color.white.opacity(0.1))
+                        )
                 )
                 .cornerRadius(16)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(Color.white.opacity(0.2), lineWidth: 1)
                 )
+                
+                
+                HStack(alignment: .center, spacing: 22){
+                    Button(action: {
+                    }) {
+                        VStack(spacing: 12) {
+                            Text("루크")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                            
+                            // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
+                            Image(systemName: "figure.walk")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 80)
+                                .foregroundColor(.white)
+                                .padding(.vertical,15)
+                            
+                            Text("\(myTotalDistanceKM, specifier: "%.2f")km")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                        .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                        .frame(height: 220)         // 카드 높이 고정
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .background(.ultraThinMaterial)
+                        )
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    Button(action: {
+                    }) {
+                        VStack(spacing: 12) {
+                            Text("루크")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                            
+                            // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
+                            Image(systemName: "figure.walk")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 80)
+                                .foregroundColor(.white)
+                                .padding(.vertical,15)
+                            
+                            Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                        .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                        .frame(height: 220)         // 카드 높이 고정
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .background(.ultraThinMaterial)
+                        )
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    
+                }
+                .padding(20)
+                
+                Spacer()
+                
+                Button(action: {
+                }) {
+                    Text("러닝 시작")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(Color(hex:0x222222))
+                        .frame(width:334,height: 52)         // 카드 높이 고정
+                        .background(.white)
+                        .cornerRadius(30)
+                }
+               // .buttonStyle(PlainButtonStyle())
             }
+            
         }
         
     }
