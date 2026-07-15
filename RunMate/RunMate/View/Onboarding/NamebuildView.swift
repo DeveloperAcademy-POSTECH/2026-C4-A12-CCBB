@@ -13,7 +13,7 @@ struct NamebuildView: View {
             Color(hex: 0x121212).ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
-                Image("character_mockup_stand")
+                Image("character_mockup_standup")
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.bottom, 42)
                 HStack {

@@ -21,7 +21,7 @@ struct SplashView: View {
             }
             //2초뒤에 NamebuildView로 전환
             .task {
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(for: .seconds(3))
                 showNamebuild = true
             }
         }
