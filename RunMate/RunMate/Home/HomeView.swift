@@ -61,5 +61,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    HomeView(myTotalDistanceKM: 0, friendTotalDistanceKM: 0)
 }

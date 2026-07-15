@@ -9,9 +9,19 @@ import SwiftUI
 
 @main
 struct RunMateApp: App {
+    @State private var showSplash = true
+
     var body: some Scene {
         WindowGroup {
-            PhoneRunningView()
+            if showSplash {
+                SplashView()
+                    .task {
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        showSplash = false
+                    }
+            } else {
+                NamebuildView()
+            }
         }
     }
 }
