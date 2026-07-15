@@ -48,7 +48,7 @@ struct HomeView: View {
             }
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // 🎨 카드 스타일링 핵심
+            // 카드 스타일링 핵심
             .background(Color(red: 0.15, green: 0.15, blue: 0.15))
             .cornerRadius(20)
             .overlay(
@@ -61,5 +61,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    HomeView(myTotalDistanceKM: 12.4, friendTotalDistanceKM: 8.2)
 }
