@@ -57,7 +57,7 @@ struct CheckpointAchievementView: View {
                     }
                 }) {
                     Text("확인")
-                        .font(.title)
+                        .font(.headline)
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 60)
