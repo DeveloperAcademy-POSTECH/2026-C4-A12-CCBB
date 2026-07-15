@@ -6,13 +6,24 @@
 import SwiftUI
 
 struct SplashView: View {
+    @State private var showNamebuild = false
+
     var body: some View {
-        ZStack {
-            Color(hex: 0x121212).ignoresSafeArea()
-            Text("RUNMATE")
-                .bold()
-                .font(.largeTitle)
-                .foregroundStyle(.white)
+        if showNamebuild {
+            NamebuildView()
+        } else {
+            ZStack {
+                Color(hex: 0x121212).ignoresSafeArea()
+                Text("RUNMATE")
+                    .bold()
+                    .font(.largeTitle)
+                    .foregroundStyle(.white)
+            }
+            //2초뒤에 NamebuildView로 전환
+            .task {
+                try? await Task.sleep(for: .seconds(2))
+                showNamebuild = true
+            }
         }
     }
 }
