@@ -20,5 +20,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    ContentView()
+    //ContentView()
 }
