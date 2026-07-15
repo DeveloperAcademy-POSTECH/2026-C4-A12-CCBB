@@ -451,6 +451,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = RunMateWatch;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "러닝 중 실시간 달린 거리 및 페이스 측정을 위해 건강 데이터 권한이 필요합니다.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "러닝 운동 결과를 저장하기 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.yujinkim.RunMate;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -485,6 +487,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = RunMateWatch;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "러닝 중 실시간 달린 거리 및 페이스 측정을 위해 건강 데이터 권한이 필요합니다.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "러닝 운동 결과를 저장하기 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.yujinkim.RunMate;
 				LD_RUNPATH_SEARCH_PATHS = (

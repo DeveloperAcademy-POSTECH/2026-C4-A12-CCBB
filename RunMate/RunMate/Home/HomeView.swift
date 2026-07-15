@@ -10,56 +10,177 @@ import SwiftUI
 struct HomeView: View {
     let myTotalDistanceKM: Double
     let friendTotalDistanceKM: Double
+  //  let cloudManager = CloudKitManager()
+    
     
     private var totalDistanceKM: Double {
         myTotalDistanceKM + friendTotalDistanceKM
     }
     
     var nextLocationName: String{
-        RunMateRoute.nextLocation(totalDistanceKM: totalDistanceKM).name
+        Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).rawValue
     }
+    
+    var nextLocationDistance: Double{
+        Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM - totalDistanceKM
+    }
+    
     var body: some View {
-        
-        VStack {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("\(nextLocationName)까지 남은 거리")
-                    .font(.system(size: 16, weight: .medium))
+        ZStack{
+            Image("SEOUL") // Assets에 넣은 이미지 이름
+                .resizable()         // 이미지를 화면 크기에 맞게 조절 가능하도록 설정
+            //   .scaledToFill()      // 비율을 유지하면서 화면에 꽉 차게 덮기
+                .ignoresSafeArea()   // 위쪽 노치와 아래쪽 홈바 영역까지 무시하고 꽉 채우기
+            VStack (spacing:0) {
+                Text("\(Checkpoint.currentLocation(totalDistanceKM: totalDistanceKM).rawValue)")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.system(size: 35, weight: .semibold))
                     .foregroundColor(.white)
+                    .padding(.vertical,10)
+                    .padding(.horizontal,20)
                 
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("0")
-                        .font(.system(size: 48, weight: .bold))
-                        .foregroundColor(.white)
-                    Text("km")
-                        .font(.title2)
-                        .foregroundColor(.white)
-                }
+                Spacer()
                 
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.gray.opacity(0.3))
-                        .frame(width: 316, height: 10)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(nextLocationName)까지 남은 거리")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.white)
                     
-                    //현재 진행률
-                    Capsule()
-                        .fill(Color.white)
-                        .frame(width: 200, height: 10)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(nextLocationDistance, specifier: "%.2f")")
+                            .font(.system(size: 50, weight: .bold))
+                            .foregroundColor(.white)
+                        Text("km")
+                            .font(.system(size: 25, weight: .semibold))
+                            .foregroundColor(.white)
+                    }
+                    
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color(hex: 0xEAEAEA))
+                            .frame(width: 316, height: 10)
+                        
+                        Capsule()
+                            .fill(Color(hex: 0xFF6D19))
+                            .frame(width: 316*(totalDistanceKM/(Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM)), height: 10)
+                        
+                        //현재 진행률
+                        Capsule()
+                            .fill(Color(hex: 0xC9FF3F))
+                            .frame(width: 316*(myTotalDistanceKM/(Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM)), height: 10)
+                    }
+                    .padding(.top,21)
                 }
+                .padding(.horizontal,23)
+                .padding(.top,40)
+                .padding(.bottom, 41)
+                
+                // 🎨 카드 스타일링 핵심
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .background(.ultraThinMaterial)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color.white.opacity(0.1))
+                        )
+                )
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                )
+                
+                
+                HStack(alignment: .center, spacing: 22){
+                    Button(action: {
+                    }) {
+                        VStack(spacing: 12) {
+                            Text("루크")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                            
+                            // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
+                            Image(systemName: "figure.walk")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 80)
+                                .foregroundColor(.white)
+                                .padding(.vertical,15)
+                            
+                            Text("\(myTotalDistanceKM, specifier: "%.2f")km")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                        .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                        .frame(height: 220)         // 카드 높이 고정
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .background(.ultraThinMaterial)
+                        )
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    Button(action: {
+                    }) {
+                        VStack(spacing: 12) {
+                            Text("루크")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                            
+                            // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
+                            Image(systemName: "figure.walk")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 80)
+                                .foregroundColor(.white)
+                                .padding(.vertical,15)
+                            
+                            Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                        .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                        .frame(height: 220)         // 카드 높이 고정
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .background(.ultraThinMaterial)
+                        )
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    
+                }
+                .padding(20)
+                
+                Spacer()
+                
+                Button(action: {
+                }) {
+                    Text("러닝 시작")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(Color(hex:0x222222))
+                        .frame(width:334,height: 52)         // 카드 높이 고정
+                        .background(.white)
+                        .cornerRadius(30)
+                }
+               // .buttonStyle(PlainButtonStyle())
             }
-            .padding(24)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // 카드 스타일링 핵심
-            .background(Color(red: 0.15, green: 0.15, blue: 0.15))
-            .cornerRadius(20)
-            .overlay(
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.white.opacity(0.1), lineWidth: 1) // 얇은 테두리
-            )
+            
         }
-        .padding()
+        
     }
 }
 
 #Preview {
-    HomeView(myTotalDistanceKM: 12.4, friendTotalDistanceKM: 8.2)
+    HomeView(myTotalDistanceKM: 150, friendTotalDistanceKM: 200)
 }

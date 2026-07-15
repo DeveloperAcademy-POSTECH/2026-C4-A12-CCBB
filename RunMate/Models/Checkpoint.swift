@@ -32,12 +32,11 @@ enum Checkpoint: String, CaseIterable, Identifiable {
         }
     }
     
-    // ⭐️ 편리함: 다음 체크포인트가 어디인지 바로 찾아주는 연산 프로퍼티 - 써보고 필요없으면 삭제하기 ~
-    // myLocation.next
-    var next: Checkpoint? {
-        let allCases = Self.allCases
-        guard let currentIndex = allCases.firstIndex(of: self) else { return nil }
-        let nextIndex = currentIndex + 1
-        return nextIndex < allCases.count ? allCases[nextIndex] : nil
+    static func currentLocation(totalDistanceKM: Double) -> Checkpoint {
+        Self.allCases.last { totalDistanceKM >= $0.targetDistanceKM } ?? .seoul
+    }
+    
+    static func nextLocation(totalDistanceKM: Double) -> Checkpoint {
+        Self.allCases.first { totalDistanceKM < $0.targetDistanceKM } ?? .paris
     }
 }
