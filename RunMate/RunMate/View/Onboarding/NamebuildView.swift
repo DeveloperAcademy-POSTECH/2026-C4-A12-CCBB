@@ -65,7 +65,7 @@ struct NamebuildView: View {
             }
             .padding(.horizontal)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }ㅇㅇ
+        }
         .ignoresSafeArea(edges: .bottom)
     }
 }
