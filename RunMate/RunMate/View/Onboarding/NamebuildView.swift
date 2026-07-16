@@ -13,8 +13,9 @@ struct NamebuildView: View {
             Color(hex: 0x121212).ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
-                Image("character_mockup_standup")
+                Image("character_mockup")
                     .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 184)
                     .padding(.bottom, 42)
                 HStack {
                     Text("닉네임을 입력해주세요.")
@@ -45,9 +46,27 @@ struct NamebuildView: View {
                             nickname = String(newValue.prefix(8))
                         }
                     }
+
+                Spacer()
+
+                Button {
+
+                } label: {
+                    Text("완료")
+                        .font(.system(size: 17))
+                        .foregroundStyle(Color(hex: 0x222222))
+                        .frame(width: 334, height: 52)
+                        .glassEffect(.regular.tint(Color(hex: 0xFFFFFF)), in: Capsule())
+                }
+                .disabled(nickname.isEmpty)
+                .opacity(nickname.isEmpty ? 0.4 : 1)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.bottom, 36)
             }
             .padding(.horizontal)
-        }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }ㅇㅇ
+        .ignoresSafeArea(edges: .bottom)
     }
 }
 
