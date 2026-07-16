@@ -5,3 +5,162 @@
 //  Created by Jeongbin on 7/15/26.
 //
 
+import SwiftUI
+
+struct NoFriendHomeView: View {
+    
+    var body: some View {
+        ZStack{
+            Color(hex: 0x121212)
+                .ignoresSafeArea()   // 위쪽 노치와 아래쪽 홈바 영역까지 무시하고 꽉 채우기
+            VStack (spacing:0) {
+                HStack{
+                    Text("서울")
+                    //.frame(maxWidth: .infinity, alignment: .leading)
+                        .font(.system(size: 35, weight: .semibold))
+                        .foregroundColor(Color(hex:0x121212))
+                    Spacer()
+                    Button {
+                    } label: {
+                        Image(systemName: "point.bottomleft.forward.to.point.topright.scurvepath")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(Color(hex:0x000000))
+                            .padding(10)
+                    }
+                    .background(.white.opacity(0.7), in: Circle())
+                    .overlay {
+                        Circle()
+                            .stroke(.white.opacity(0.8), lineWidth: 1)
+                    }
+                    .disabled(true)
+                    .opacity(0.4)
+                }
+                .padding(.vertical,10)
+                .padding(.horizontal,20)
+                
+                Spacer()
+                
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("남은 거리")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.white)
+                    
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("0")
+                            .font(.system(size: 50, weight: .bold))
+                            .foregroundColor(.white)
+                        Text("km")
+                            .font(.system(size: 25, weight: .semibold))
+                            .foregroundColor(.white)
+                    }
+                    
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color(hex: 0xEAEAEA))
+                            .frame(width: 316, height: 10)
+                    }
+                    .padding(.top,21)
+                }
+                .padding(.horizontal,23)
+                .padding(.top,40)
+                .padding(.bottom, 41)
+                
+                // 🎨 카드 스타일링 핵심
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .background(.ultraThinMaterial)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color.white.opacity(0.1))
+                        )
+                )
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                )
+                
+                
+                HStack(alignment: .center, spacing: 22){
+                    Button(action: {
+                    }) {
+                        VStack(spacing: 12) {
+                            Text("루크")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                            
+                            // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
+                            Image(systemName: "figure.walk")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 80)
+                                .foregroundColor(.white)
+                                .padding(.vertical,15)
+                            
+                            Text("0km")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                        .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                        .frame(height: 220)         // 카드 높이 고정
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .background(.ultraThinMaterial)
+                        )
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    Button(action: {
+                    }) {
+                        VStack(spacing: 12) {
+                            Text("\(Image(systemName: "plus"))")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                        .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                        .frame(height: 220)         // 카드 높이 고정
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .background(.ultraThinMaterial)
+                        )
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    
+                }
+                .padding(20)
+                
+                Spacer()
+                
+                Button(action: {
+                }) {
+                    Text("러닝 시작")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(Color(hex:0x222222))
+                        .frame(width:334,height: 52)         // 카드 높이 고정
+                        .background(.white)
+                        .cornerRadius(30)
+                }
+                .disabled(true)
+                .opacity(0.4)
+                // .buttonStyle(PlainButtonStyle())
+            }
+            
+        }
+        
+    }
+}
+
+#Preview {
+    NoFriendHomeView()
+}
