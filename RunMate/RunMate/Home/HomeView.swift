@@ -32,12 +32,29 @@ struct HomeView: View {
             //   .scaledToFill()      // 비율을 유지하면서 화면에 꽉 차게 덮기
                 .ignoresSafeArea()   // 위쪽 노치와 아래쪽 홈바 영역까지 무시하고 꽉 채우기
             VStack (spacing:0) {
-                Text("\(Checkpoint.currentLocation(totalDistanceKM: totalDistanceKM).rawValue)")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .font(.system(size: 35, weight: .semibold))
-                    .foregroundColor(.white)
-                    .padding(.vertical,10)
-                    .padding(.horizontal,20)
+                
+                
+                HStack{
+                    Text("\(Checkpoint.currentLocation(totalDistanceKM: totalDistanceKM).rawValue)")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .font(.system(size: 35, weight: .semibold))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Button {
+                    } label: {
+                        Image(systemName: "point.bottomleft.forward.to.point.topright.scurvepath")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(Color(hex:0x000000))
+                            .padding(10)
+                    }
+                    .background(.white.opacity(0.7), in: Circle())
+                        .overlay {
+                            Circle()
+                                .stroke(.white.opacity(0.8), lineWidth: 1)
+                        }
+                }
+                .padding(.vertical,10)
+                .padding(.horizontal,20)
                 
                 Spacer()
                 
@@ -182,5 +199,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView(myTotalDistanceKM: 150, friendTotalDistanceKM: 200)
+    HomeView(myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
 }
