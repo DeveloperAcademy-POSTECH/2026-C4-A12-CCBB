@@ -42,6 +42,22 @@ final class CloudKitManager {
         return record
     }
     
+    func createUser(nickname: String) async throws -> UserData {
+        let user = UserData(
+            id: UUID().uuidString,
+            nickname: nickname,
+            inviteCode: makeInviteCode(),
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: false,
+            roomID: nil
+        )
+
+        try await saveUser(user)
+
+        return user
+    }
+    
     //Cloudkit에 있는 데이터들을 불러오는
     func fetchUser(userID: String) async throws -> UserData {
         let recordID = CKRecord.ID(recordName: userID)
@@ -54,6 +70,7 @@ final class CloudKitManager {
         return user
     }
 
+    //cloutkit정보들을 데이터로 받아오기
     private func makeUserData(from record: CKRecord) -> UserData? {
         guard
             let nickname = record[CloudSchema.Field.nickname] as? String,

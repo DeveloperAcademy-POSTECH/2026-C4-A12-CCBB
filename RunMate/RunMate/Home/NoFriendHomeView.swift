@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct NoFriendHomeView: View {
+    let user: UserData
     
     var body: some View {
         ZStack{
@@ -85,7 +86,7 @@ struct NoFriendHomeView: View {
                     Button(action: {
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(user.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -162,5 +163,15 @@ struct NoFriendHomeView: View {
 }
 
 #Preview {
-    NoFriendHomeView()
+    NoFriendHomeView(
+        user: UserData(
+            id: "preview-user",
+            nickname: "루크",
+            inviteCode: "#123456",
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: false,
+            roomID: nil
+        )
+    )
 }
