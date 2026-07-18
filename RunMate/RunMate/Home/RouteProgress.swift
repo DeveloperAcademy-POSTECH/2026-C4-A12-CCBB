@@ -16,11 +16,11 @@ struct RoutePoint: Identifiable {
 enum RunMateRoute {
     static let points: [RoutePoint] = [
         RoutePoint(name: "서울", distanceKM: 0),
-        RoutePoint(name: "수원 화성", distanceKM: 30),
-        RoutePoint(name: "전주 한옥마을", distanceKM: 190),
+        RoutePoint(name: "수원", distanceKM: 30),
+        RoutePoint(name: "전주", distanceKM: 190),
         RoutePoint(name: "여수", distanceKM: 330),
-        RoutePoint(name: "부산 광안대교", distanceKM: 490),
-        RoutePoint(name: "일본 후쿠오카", distanceKM: 700),
+        RoutePoint(name: "부산", distanceKM: 490),
+        RoutePoint(name: "일본", distanceKM: 700),
         RoutePoint(name: "알마티", distanceKM: 5600),
         RoutePoint(name: "파리", distanceKM: 15000)
     ]

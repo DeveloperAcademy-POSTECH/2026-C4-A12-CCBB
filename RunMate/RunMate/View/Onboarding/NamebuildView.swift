@@ -31,7 +31,7 @@ struct NamebuildView: View {
                     
                     Spacer()
                     
-                    Text("\(nickname.count)/8")
+                    Text("\(nickname.count)/6")
                         .font(.system(size: 12))
                         .foregroundStyle(nickname.count >= 8 ? .red : Color(hex: 0xFFFFFF).opacity(0.3))
                 }
@@ -47,10 +47,10 @@ struct NamebuildView: View {
                         RoundedRectangle(cornerRadius: 26)
                             .fill(Color(hex: 0x848484).opacity(0.5))
                     )
-                //글자 제한수 8
+                //글자 제한수 6
                     .onChange(of: nickname) { _, newValue in
-                        if newValue.count > 8 {
-                            nickname = String(newValue.prefix(8))
+                        if newValue.count > 6 {
+                            nickname = String(newValue.prefix(6))
                         }
                     }
                 
