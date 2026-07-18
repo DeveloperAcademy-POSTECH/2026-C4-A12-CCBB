@@ -1,5 +1,5 @@
 //
-//  RunMateAlert_Big.swift
+//  RunMateAlert.swift
 //  RunMate
 //
 //  Created by 최정원 on 7/18/26.
@@ -8,7 +8,7 @@
 import SwiftUI
 
 // 친구 등록 팝업 / 내 정보 수정 팝업으로 재사용하기 위한 컴포넌트
-struct RunMateAlert_Big<HeaderContent: View, InputContent: View>: View {
+struct RunMateAlert<HeaderContent: View, InputContent: View>: View {
     @Binding var isPresented: Bool
     
     // 버튼 텍스트 및 액션
@@ -77,7 +77,7 @@ struct RunMateAlert_Big<HeaderContent: View, InputContent: View>: View {
                     .foregroundColor(.gray)
                     .padding(.leading, 4)
                 
-                RunMateAlert_Big(
+                RunMateAlert(
                     isPresented: .constant(true),
                     confirmButtonTitle: "등록",
                     onConfirm: { print("친구 등록 완료") },
@@ -110,7 +110,7 @@ struct RunMateAlert_Big<HeaderContent: View, InputContent: View>: View {
                     .foregroundColor(.gray)
                     .padding(.leading, 4)
                 
-                RunMateAlert_Big(
+                RunMateAlert(
                     isPresented: .constant(true),
                     confirmButtonTitle: "변경",
                     onConfirm: { print("닉네임 변경 완료") },
@@ -150,7 +150,7 @@ struct RunMateAlert_Big<HeaderContent: View, InputContent: View>: View {
 
 
 // 친구 등록 팝업으로 재사용할 때, 이거 복붙해서 쓰기
-//RunMateAlert_Big(
+//RunMateAlert(
 //    isPresented: $showAddFriend,
 //    confirmButtonTitle: "등록",
 //    onConfirm: { /* 친구 등록 로직 */ },
