@@ -178,7 +178,7 @@ extension String {
                     description: "친구를 삭제하면 기록이 모두 초기화돼요.",
                     confirmButtonTitle: "삭제",
                     onConfirm: { print("\(friendName) 친구 삭제 실행") },
-                    isDestructive: true //ㄷ true를 주면 버튼 레이아웃이 바뀝니다!
+                    isDestructive: true // true를 주면 버튼 레이아웃이 바뀝니다!
                 )
             }
         }
