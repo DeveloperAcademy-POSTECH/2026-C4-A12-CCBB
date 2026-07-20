@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PhoneRunningView: View {
-    @StateObject private var viewModel = PhoneRunningViewModel()
+    @ObservedObject var viewModel: PhoneRunningViewModel
     let targetDistance = Checkpoint.suwon.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
     
     var body: some View {
@@ -61,9 +61,13 @@ struct PhoneRunningView: View {
                 HStack(spacing: 16) {
                     // 일시정지 버튼
                     Button(action: {
-                        // need action
+                        if viewModel.runningStatus == .start {
+                            viewModel.pauseRunningOnPhone()
+                        } else {
+                            viewModel.resumeRunningOnPhone()
+                        }
                     }) {
-                        Text("일시정지")
+                        Text(viewModel.runningStatus == .start ? "일시정지" : "러닝 재개")
                             .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -89,12 +93,28 @@ struct PhoneRunningView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
+            
+            CountdownOverlayView(viewModel: viewModel)
+            .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
+            .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
         }
+        .animation(.easeInOut(duration: 0.3), value: viewModel.isCountingDown)
         .onAppear {
-            // 화면이 나타나면 테스트용 혹은 실제 측정 시작
-            viewModel.requestAuthorization()
-            viewModel.startRunningOnPhone()
+            viewModel.startCountdownTimer()
         }
+//        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
+//            viewModel.runningStatus = .ready
+//        }) {
+//            if let data = viewModel.summaryData {
+//                RunningSummaryView(
+//                    distanceKM: data.distanceKM,
+//                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
+//                    paceString: data.paceString,
+//                    currentCheckpointName: "서울", // 실제 활성화된 체크포인트 데이터 변수 대입
+//                    bgImageName: "SEOUL"            // 매칭되는 배경 이미지 에셋명 대입
+//                )
+//            }
+//        }
     }
 }
 
@@ -130,5 +150,5 @@ struct CustomProgressBar: View {
 }
 
 #Preview {
-    PhoneRunningView()
+    PhoneRunningView(viewModel: PhoneRunningViewModel())
 }

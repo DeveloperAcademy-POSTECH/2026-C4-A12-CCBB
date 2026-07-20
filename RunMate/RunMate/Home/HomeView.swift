@@ -8,11 +8,21 @@
 import SwiftUI
 
 struct HomeView: View {
-    let myTotalDistanceKM: Double
-    let friendTotalDistanceKM: Double
-  //  let cloudManager = CloudKitManager()
+    @Binding var user: UserData
+    let friend: UserData
+    
+    @State private var isProfilePresented = false
+    @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
+    @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
     
     
+    private var myTotalDistanceKM: Double {
+        user.totalDistanceKM
+    }
+    
+    private var friendTotalDistanceKM: Double {
+        friend.totalDistanceKM
+    }
     private var totalDistanceKM: Double {
         myTotalDistanceKM + friendTotalDistanceKM
     }
@@ -24,6 +34,8 @@ struct HomeView: View {
     var nextLocationDistance: Double{
         Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM - totalDistanceKM
     }
+    
+    
     
     var body: some View {
         ZStack{
@@ -48,10 +60,10 @@ struct HomeView: View {
                             .padding(10)
                     }
                     .background(.white.opacity(0.7), in: Circle())
-                        .overlay {
-                            Circle()
-                                .stroke(.white.opacity(0.8), lineWidth: 1)
-                        }
+                    .overlay {
+                        Circle()
+                            .stroke(.white.opacity(0.8), lineWidth: 1)
+                    }
                 }
                 .padding(.vertical,10)
                 .padding(.horizontal,20)
@@ -92,7 +104,7 @@ struct HomeView: View {
                 .padding(.top,40)
                 .padding(.bottom, 41)
                 
-                // 🎨 카드 스타일링 핵심
+                // 카드 스타일링 핵심
                 .background(
                     RoundedRectangle(cornerRadius: 16)
                         .background(.ultraThinMaterial)
@@ -109,10 +121,10 @@ struct HomeView: View {
                 
                 
                 HStack(alignment: .center, spacing: 22){
-                    Button(action: {
+                    Button(action: {isProfilePresented = true
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(user.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -145,7 +157,7 @@ struct HomeView: View {
                     Button(action: {
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(friend.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -182,23 +194,106 @@ struct HomeView: View {
                 Spacer()
                 
                 Button(action: {
+                    withAnimation(.easeInOut) {
+                        viewModel.startCountdownPhase()
+                    }
                 }) {
                     Text("러닝 시작")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(Color(hex:0x222222))
-                        .frame(width:334,height: 52)         // 카드 높이 고정
+                        .foregroundColor(Color(hex: 0x222222))
+                        .frame(width: 334, height: 52)
                         .background(.white)
                         .cornerRadius(30)
                 }
-               // .buttonStyle(PlainButtonStyle())
+                // 카운트다운 중이거나 이미 달리는 중일 때는 버튼이 중복으로 눌리지 않게 막아줍니다.
+                //.disabled(viewModel.isCountingDown || viewModel.runningStatus != .ready)
             }
             
+        }.overlay {
+            if isProfilePresented {
+                ProfileEditOverlay(
+                    user: $user,
+                    isPresented: $isProfilePresented
+                )
+            }
+        }
+//        .fullScreenCover(isPresented: Binding(
+//                    get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
+//                    set: { _ in }
+//                )) {
+//                    PhoneRunningView(viewModel: self.viewModel)
+//                }
+//
+//        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
+//            // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
+//            // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
+//            viewModel.runningStatus = .ready
+//        }) {
+//            if let data = viewModel.summaryData {
+//                RunningSummaryView(
+//                    distanceKM: data.distanceKM,
+//                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
+//                    paceString: data.paceString,
+//                    currentCheckpointName: "서울",
+//                    bgImageName: "SEOUL"
+//                )
+//            }
+//        }
+        // HomeView.swift 파일의 body 바깥쪽 하단 영역
+
+        // 💡 1개의 fullScreenCover만 사용합니다. (.ready 상태가 아닐 때는 항상 떠있음)
+        .fullScreenCover(isPresented: Binding(
+            get: { viewModel.runningStatus != .ready }, // ready가 아니면 무조건 모달 유지!
+            set: { isPresented in
+                // X 버튼(dismiss)을 눌러 모달이 닫힐 때 비로소 .ready로 초기화
+                if !isPresented { viewModel.runningStatus = .ready }
+            }
+        )) {
+            // 🔥 모달창 내부에서 상태에 따라 화면만 교체합니다.
+            Group {
+                // 종료(.stop) 상태면 요약 화면 렌더링
+                if viewModel.runningStatus == .stop {
+                    if let data = viewModel.summaryData {
+                        RunningSummaryView(
+                            distanceKM: data.distanceKM,
+                            durationSeconds: TimeInterval(viewModel.secondsElapsed),
+                            paceString: data.paceString,
+                            currentCheckpointName: "수원",
+                            bgImageName: "SUWON"
+                        )
+                    }
+                }
+                // 그 외(.start, .pause) 상태면 러닝 측정 화면 렌더링
+                else {
+                    PhoneRunningView(viewModel: self.viewModel)
+                }
+            }
+            // (선택) 화면이 교체될 때 딱딱하게 바뀌지 않고 스르륵(Crossfade) 바뀌게 하려면 추가
+            .animation(.easeInOut, value: viewModel.runningStatus)
         }
         
     }
 }
 
 #Preview {
-    HomeView(myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
+    HomeView(user: .constant(
+        UserData(
+            id: "preview-user",
+            nickname: "루크",
+            inviteCode: "#123456",
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: false,
+            roomID: nil
+        )
+    ), friend: UserData(
+        id: "preview-friend",
+        nickname: "젠",
+        inviteCode: "#654321",
+        totalDistanceKM: 13.27,
+        liveDistanceKM: 0,
+        isRunning: false,
+        roomID: "preview-room"
+    ),viewModel: PhoneRunningViewModel()
+    )
 }
-

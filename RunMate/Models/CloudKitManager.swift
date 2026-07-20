@@ -12,8 +12,43 @@ final class CloudKitManager {
     private let database = CKContainer.default().publicCloudDatabase
     
     func saveUser(_ user: UserData) async throws {
-        let record = makeUserRecord(from: user)
+        let recordID = CKRecord.ID(recordName: user.id)
+        let record: CKRecord
+
+        do {
+            // 기존 유저면 먼저 CloudKit에서 가져옴
+            record = try await database.record(for: recordID)
+
+        } catch let error as CKError where error.code == .unknownItem {
+            // 처음 가입한 유저면 새 레코드 생성
+            record = CKRecord(
+                recordType: CloudSchema.RecordType.userData,
+                recordID: recordID
+            )
+
+        } catch {
+            throw error
+        }
+
+        updateUserRecord(record, from: user)
+
         try await database.save(record)
+    }
+    private func updateUserRecord(
+        _ record: CKRecord,
+        from user: UserData
+    ) {
+        record[CloudSchema.Field.nickname] = user.nickname
+        record[CloudSchema.Field.inviteCode] = user.inviteCode
+        record[CloudSchema.Field.totalDistanceKM] = user.totalDistanceKM
+        record[CloudSchema.Field.liveDistanceKM] = user.liveDistanceKM
+        record[CloudSchema.Field.isRunning] = user.isRunning
+
+        if let roomID = user.roomID {
+            record[CloudSchema.Field.roomID] = roomID
+        } else {
+            record[CloudSchema.Field.roomID] = nil
+        }
     }
     
     func makeInviteCode() -> String {
@@ -92,9 +127,114 @@ final class CloudKitManager {
             roomID: record[CloudSchema.Field.roomID] as? String
         )
     }
+    func saveRoom(_ room: RoomData) async throws {
+        let record = makeRoomRecord(from: room)
+        try await database.save(record)
+    }
+
+    func createRoom(
+        host: UserData,
+        friendInviteCode: String
+    ) async throws -> UserData {
+        let friend = try await fetchUser(inviteCode: friendInviteCode)
+
+        guard host.id != friend.id else {
+            throw CloudKitError.cannotAddMyself
+        }
+
+        guard host.roomID == nil, friend.roomID == nil else {
+            throw CloudKitError.userAlreadyInRoom
+        }
+
+        let room = RoomData(
+            id: UUID().uuidString,
+            hostUserID: host.id,
+            friendUserID: friend.id,
+            status: .connected
+        )
+
+        var updatedHost = host
+        updatedHost.roomID = room.id
+
+        var updatedFriend = friend
+        updatedFriend.roomID = room.id
+
+        try await saveRoom(room)
+        try await saveUser(updatedHost)
+        try await saveUser(updatedFriend)
+
+        return updatedHost
+    }
+
+    func fetchUser(inviteCode: String) async throws -> UserData {
+        let predicate = NSPredicate(
+            format: "%K == %@",
+            CloudSchema.Field.inviteCode,
+            inviteCode
+        )
+
+        let query = CKQuery(
+            recordType: CloudSchema.RecordType.userData,
+            predicate: predicate
+        )
+
+        let (results, _) = try await database.records(
+            matching: query,
+            resultsLimit: 1
+        )
+
+        guard let (_, result) = results.first else {
+            throw CloudKitError.userNotFound
+        }
+
+        let record = try result.get()
+
+        guard let user = makeUserData(from: record) else {
+            throw CloudKitError.invalidUserRecord
+        }
+
+        return user
+    }
+
+    private func makeRoomRecord(from room: RoomData) -> CKRecord {
+        let record = CKRecord(
+            recordType: CloudSchema.RecordType.roomData,
+            recordID: CKRecord.ID(recordName: room.id)
+        )
+
+        record[CloudSchema.Field.hostUserID] = room.hostUserID
+        record[CloudSchema.Field.friendUserID] = room.friendUserID
+        record[CloudSchema.Field.roomStatus] = room.status.rawValue
+
+        return record
+    }
+    
+    func fetchRoom(roomID: String) async throws -> RoomData {
+        let recordID = CKRecord.ID(recordName: roomID)
+        let record = try await database.record(for: recordID)
+
+        guard
+            let hostUserID = record[CloudSchema.Field.hostUserID] as? String,
+            let statusRaw = record[CloudSchema.Field.roomStatus] as? String,
+            let status = RoomStatus(rawValue: statusRaw)
+        else {
+            throw CloudKitError.invalidRoomRecord
+        }
+
+        return RoomData(
+            id: record.recordID.recordName,
+            hostUserID: hostUserID,
+            friendUserID: record[CloudSchema.Field.friendUserID] as? String,
+            status: status
+        )
+    }
     
 }
 
 enum CloudKitError: Error {
     case invalidUserRecord
+    case invalidRoomRecord
+    case userNotFound
+    case cannotAddMyself
+    case userAlreadyInRoom
 }
