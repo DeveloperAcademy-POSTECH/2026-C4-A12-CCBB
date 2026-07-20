@@ -10,4 +10,5 @@ enum RunningStatus {
     case start // 시작 (달리는 중)
     case pause // 일시정지
     case stop // 종료
+    case checkpoint // 체크포인트
 }
