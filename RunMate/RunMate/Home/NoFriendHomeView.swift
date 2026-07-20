@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct NoFriendHomeView: View {
-    let user: UserData
+    @Binding var user: UserData
+    @State private var isProfilePresented = false
     
     var body: some View {
         ZStack{
@@ -83,8 +84,7 @@ struct NoFriendHomeView: View {
                 
                 
                 HStack(alignment: .center, spacing: 22){
-                    Button(action: {
-                    }) {
+                    Button{isProfilePresented = true}label: {
                         VStack(spacing: 12) {
                             Text(user.nickname)
                                 .font(.system(size: 16, weight: .bold))
@@ -158,20 +158,137 @@ struct NoFriendHomeView: View {
             }
             
         }
-        
+        .overlay {
+            if isProfilePresented {
+                ProfileEditOverlay(
+                    user: $user,
+                    isPresented: $isProfilePresented
+                )
+            }
+        }
     }
 }
 
 #Preview {
     NoFriendHomeView(
-        user: UserData(
-            id: "preview-user",
-            nickname: "루크",
-            inviteCode: "#123456",
-            totalDistanceKM: 0,
-            liveDistanceKM: 0,
-            isRunning: false,
-            roomID: nil
+        user: .constant(
+            UserData(
+                id: "preview-user",
+                nickname: "루크",
+                inviteCode: "#123456",
+                totalDistanceKM: 0,
+                liveDistanceKM: 0,
+                isRunning: false,
+                roomID: nil
+            )
         )
     )
+}
+
+
+private struct ProfileEditOverlay: View {
+    @Binding var user: UserData
+    @Binding var isPresented: Bool
+
+    @State private var draftNickname = ""
+    @State private var isSaving = false
+    @FocusState private var isNicknameFocused: Bool
+
+    private let cloudManager = CloudKitManager()
+
+    private var trimmedNickname: String {
+        draftNickname.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.5)
+                .ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 27) {
+                VStack(alignment: .leading, spacing: 6){
+                Text("내 코드")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+
+                Text(user.inviteCode)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color(hex: 0xC9FF3F))
+                        
+                    }
+                VStack(alignment:.leading, spacing:16){
+                Text("닉네임 변경하기")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+
+                    HStack {
+                        TextField("", text: $draftNickname)
+                            .focused($isNicknameFocused)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .frame(height: 48)
+                            .background(.gray.opacity(0.65), in: Capsule())
+                            .onChange(of: draftNickname) { _, newValue in
+                                if newValue.count > 6 {
+                                    draftNickname = String(newValue.prefix(6))
+                                }
+                            }
+                        
+                        Text("\(draftNickname.count)/6")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.5))
+                    }
+                }
+
+                HStack(spacing: 8) {
+                    Button("취소") {
+                        isPresented = false
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(.gray.opacity(0.7), in: Capsule())
+                    .foregroundStyle(.white)
+
+                    Button("변경") {
+                        Task {
+                            guard !trimmedNickname.isEmpty else { return }
+
+                            isSaving = true
+                            defer { isSaving = false }
+
+                            do {
+                                var updatedUser = user
+                                updatedUser.nickname = trimmedNickname
+
+                                try await cloudManager.saveUser(updatedUser)
+
+                                user = updatedUser
+                                isPresented = false
+
+                            } catch {
+                                print("닉네임 변경 실패:", error)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(.white, in: Capsule())
+                    .foregroundStyle(.black)
+                    .disabled(
+                        trimmedNickname.isEmpty ||
+                        trimmedNickname == user.nickname ||
+                        isSaving
+                    )
+                }
+            }
+            .padding(24)
+            .background(Color(hex: 0x2F2F31), in: RoundedRectangle(cornerRadius: 24))
+            .padding(.horizontal, 36)
+        }
+        .onAppear {
+            draftNickname = user.nickname
+
+            DispatchQueue.main.async {
+                isNicknameFocused = true // 키보드 자동 표시
+            }
+        }
+    }
 }
