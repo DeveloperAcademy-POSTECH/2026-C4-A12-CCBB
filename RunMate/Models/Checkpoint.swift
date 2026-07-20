@@ -22,13 +22,26 @@ enum Checkpoint: String, CaseIterable, Identifiable {
     var targetDistanceKM: Double {
         switch self {
         case .seoul:            return 0.0
-        case .sahara:           return 50.0
+        case .sahara:           return 50.0 
         case .machuPicchu:      return 250.0
         case .pamukkale:        return 600.0
         case .pinkSandBeach:    return 1200.0
         case .salarDeUyuni:     return 2500.0
         case .northernLights:   return 5000.0
         case .antarcticStation: return 10000.0
+        }
+    }
+    
+    var bgImageName: String {
+        switch self {
+        case .seoul:            return "SEOUL"
+        case .sahara:           return "SAHARA"
+        case .machuPicchu:      return "MACHUPICCHU"
+        case .pamukkale:        return "PAMUKKALE"
+        case .pinkSandBeach:    return "PINKSAND"
+        case .salarDeUyuni:     return "UYUNI"
+        case .northernLights:   return "AURORA"
+        case .antarcticStation: return "ANTARCTIC"
         }
     }
     

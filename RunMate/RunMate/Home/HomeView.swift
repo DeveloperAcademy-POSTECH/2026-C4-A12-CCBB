@@ -225,38 +225,86 @@ struct HomeView: View {
 //                )
 //            }
 //        }
-        // HomeView.swift 파일의 body 바깥쪽 하단 영역
-
-        // 💡 1개의 fullScreenCover만 사용합니다. (.ready 상태가 아닐 때는 항상 떠있음)
-        .fullScreenCover(isPresented: Binding(
-            get: { viewModel.runningStatus != .ready }, // ready가 아니면 무조건 모달 유지!
-            set: { isPresented in
-                // X 버튼(dismiss)을 눌러 모달이 닫힐 때 비로소 .ready로 초기화
-                if !isPresented { viewModel.runningStatus = .ready }
-            }
-        )) {
-            // 🔥 모달창 내부에서 상태에 따라 화면만 교체합니다.
-            Group {
-                // 종료(.stop) 상태면 요약 화면 렌더링
-                if viewModel.runningStatus == .stop {
-                    if let data = viewModel.summaryData {
-                        RunningSummaryView(
-                            distanceKM: data.distanceKM,
-                            durationSeconds: TimeInterval(viewModel.secondsElapsed),
-                            paceString: data.paceString,
-                            currentCheckpointName: "수원",
-                            bgImageName: "SUWON"
-                        )
+//        .fullScreenCover(isPresented: Binding(
+//            get: { viewModel.runningStatus != .ready }, // ready가 아니면 무조건 모달 유지!
+//            set: { isPresented in
+//                // X 버튼(dismiss)을 눌러 모달이 닫힐 때 비로소 .ready로 초기화
+//                if !isPresented { viewModel.runningStatus = .ready }
+//            }
+//        )) {
+//            // 🔥 모달창 내부에서 상태에 따라 화면만 교체합니다.
+//            Group {
+//                // 종료(.stop) 상태면 요약 화면 렌더링
+//                if viewModel.runningStatus == .stop {
+//                    if let data = viewModel.summaryData {
+//                        RunningSummaryView(
+//                            distanceKM: data.distanceKM,
+//                            durationSeconds: TimeInterval(viewModel.secondsElapsed),
+//                            paceString: data.paceString,
+//                            currentCheckpointName: "수원",
+//                            bgImageName: "SUWON"
+//                        )
+//                    }
+//                }
+//                // 그 외(.start, .pause) 상태면 러닝 측정 화면 렌더링
+//                else {
+//                    PhoneRunningView(viewModel: self.viewModel)
+//                }
+//            }
+//            // (선택) 화면이 교체될 때 딱딱하게 바뀌지 않고 스르륵(Crossfade) 바뀌게 하려면 추가
+//            .animation(.easeInOut, value: viewModel.runningStatus)
+//        }
+        // 💡 1개의 fullScreenCover로 통합 관리합니다.
+                .fullScreenCover(isPresented: Binding(
+                    get: { viewModel.runningStatus != .ready },
+                    set: { isPresented in
+                        // X 버튼 등을 통해 모달이 완전히 닫힐 때 ready(대기 상태)로 초기화
+                        if !isPresented { viewModel.runningStatus = .ready }
                     }
+                )) {
+                    // 💡 ZStack으로 감싸 컴파일러가 '단일 뷰 구조'로 명확하게 인식하도록 가이드를 줍니다.
+                    ZStack {
+                        switch viewModel.runningStatus {
+                        case .start, .pause:
+                            // 🏃‍♂️ 달리는 중이거나 일시정지일 때는 무조건 러닝 실시간 측정 화면
+                            PhoneRunningView(viewModel: self.viewModel)
+                            
+                        case .checkpoint:
+                            // 🏆 체크포인트 달성 상태 진입 시 브릿지 화면 노출
+                            if let checkpointData = viewModel.activeCheckpoint {
+                                CheckpointAchievementView(
+                                    checkpoint: checkpointData,
+                                    onConfirm: {
+                                        // '계속해서 달리기' 버튼 클릭 시 다시 달리기(.start) 상태로 복귀!
+                                        viewModel.runningStatus = .start
+                                    }
+                                )
+                            } else {
+                                EmptyView() // 🛡️ 데이터 nil 방어벽
+                            }
+                            
+                        case .stop:
+                            // 🏁 러닝 종료 및 요약 화면 상태
+                            if let data = viewModel.summaryData {
+                                RunningSummaryView(
+                                    distanceKM: data.distanceKM,
+                                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
+                                    paceString: data.paceString,
+                                    currentCheckpointName: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM).rawValue,
+                                    bgImageName: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM).bgImageName
+                                )
+                            } else {
+                                EmptyView() // 🛡️ 데이터 nil 방어벽
+                            }
+                            
+                        case .ready:
+                            // 대기 상태일 때는 모달 내부를 비워둡니다.
+                            EmptyView()
+                        }
+                    }
+                    // 🎬 화면 상태(runningStatus)가 바뀔 때 뚝뚝 끊기지 않고 부드럽게 사르륵 전환
+                    .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
                 }
-                // 그 외(.start, .pause) 상태면 러닝 측정 화면 렌더링
-                else {
-                    PhoneRunningView(viewModel: self.viewModel)
-                }
-            }
-            // (선택) 화면이 교체될 때 딱딱하게 바뀌지 않고 스르륵(Crossfade) 바뀌게 하려면 추가
-            .animation(.easeInOut, value: viewModel.runningStatus)
-        }
         
     }
 }

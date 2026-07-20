@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PhoneRunningView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
-    let targetDistance = Checkpoint.suwon.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
+    let targetDistance = Checkpoint.sahara.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
     
     var body: some View {
         ZStack {

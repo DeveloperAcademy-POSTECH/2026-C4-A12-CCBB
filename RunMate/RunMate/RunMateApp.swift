@@ -12,7 +12,7 @@ struct RunMateApp: App {
     var body: some Scene {
         WindowGroup {
             //AppEntryView()
-            HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
+            HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 0.0, friendTotalDistanceKM: 0.0)
         }
     }
 }
