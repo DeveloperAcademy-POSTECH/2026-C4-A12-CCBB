@@ -12,11 +12,14 @@ import WatchConnectivity
 
 class PhoneRunningViewModel: NSObject, ObservableObject {
     @Published var workoutList: [RunningData] = []
-    @Published var liveRunningData: RunningData = RunningData()
+    @Published var liveRunningData = RunningData()
     @Published var isWorkoutRunning = false
     @Published var runningStatus: RunningStatus = .ready
     @Published var countdownSeconds: Int = 3 // 실시간 카운트다운 숫자 (3, 2, 1)
     @Published var isCountingDown: Bool = false // 카운트다운 화면을 띄울지 여부
+    
+    @Published var showSummary: Bool = false
+    @Published var summaryData: RunningData? // 종료 시점의 데이터 박제
     
     private let healthStore = HKHealthStore()
     private var cancellables = Set<AnyCancellable>()
@@ -26,8 +29,11 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     private var workoutBuilder: HKLiveWorkoutBuilder?
     
     private var timer: Timer?
-    private var secondsElapsed = 0
+    var secondsElapsed = 0
     private var totalDistanceKM: Double = 0.0
+    
+    private var lastSystemDistanceKM: Double = 0.0
+    private var pausedDistanceOffsetKM: Double = 0.0
     
     override init() {
         super.init()
@@ -38,7 +44,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             .store(in: &cancellables)
     }
     
-    //  공유 권한 요청에 share(쓰기) 권한 명시 추가 (세션 시작을 위해 필수)
+    // 공유 권한 요청에 share(쓰기) 권한 명시 추가 (세션 시작을 위해 필수)
     func requestAuthorization(completion: @escaping (Bool) -> Void) {
         let typesToRead: Set = [
             HKQuantityType.workoutType(),
@@ -97,14 +103,12 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                     // 평균 페이스 계산
                     var paceStr = "-'- \"" // 거리가 없거나 오류일 때의 기본 표시
                     if distanceKM > 0 {
-                        // 총 시간(분 단위 소수점) / 총 거리(km)
                         let totalMinutes = Double(totalSeconds) / 60.0
                         let paceValue = totalMinutes / distanceKM
                         
                         let paceMins = Int(paceValue)
                         let paceSecs = Int((paceValue - Double(paceMins)) * 60.0)
                         
-                        // 페이스가 너무 비현실적으로 늘어나는 것 방지 (예: 멈춰있었을 때)
                         if paceMins < 60 {
                             paceStr = String(format: "%d'%02d\"", paceMins, paceSecs)
                         }
@@ -133,18 +137,14 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         configuration.locationType = .outdoor
         
         do {
-            // 1. 헬스스토어 정보 기반 세션 및 런타임 빌더 생성
             workoutSession = try HKWorkoutSession(healthStore: healthStore, configuration: configuration)
             workoutBuilder = workoutSession?.associatedWorkoutBuilder()
             
-            // 2. 데이터 위임용 델리게이트 지정
             workoutSession?.delegate = self
             workoutBuilder?.delegate = self
             
-            // 3. 빌더에게 실시간으로 폰 센서 소스 연결 지시
             workoutBuilder?.dataSource = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: configuration)
             
-            // 4. 세션 타임라인 스타트 타임 부여
             let startDate = Date()
             workoutSession?.startActivity(with: startDate)
             workoutBuilder?.beginCollection(withStart: startDate) { [weak self] success, error in
@@ -153,12 +153,9 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                 if success {
                     print("아이폰 실시간 HKWorkoutSession 데이터 수집 개시 완료")
                     
-                    // 💡 중요: UI를 바꾸고 타이머를 켜는 모든 행위는 메인 스레드 강제 지정!
                     DispatchQueue.main.async {
                         self.liveRunningData = RunningData()
                         self.isWorkoutRunning = true
-                        
-                        // 💡 델리게이트가 늦게 반응할 것을 대비해, 개시 완료 시점에 상태를 확실하게 .start로 변경!
                         self.runningStatus = .start
                         self.isCountingDown = false
                         
@@ -176,17 +173,68 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             }
         }
     }
+
+    // 러닝 일시정지
+    func pauseRunningOnPhone() {
+        guard let workoutSession = workoutSession else { return }
+        
+        timer?.invalidate()
+        timer = nil
+        
+        // 일시정지하는 순간, 시스템이 들고 있는 최종 거리 백업
+        if let distanceType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning),
+                   let statistics = workoutBuilder?.statistics(for: distanceType) {
+                    let meters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0
+                    self.lastSystemDistanceKM = meters / 1000.0
+                }
+        
+        //workoutBuilder?.dataSource = nil
+        workoutSession.pause()
+        
+        DispatchQueue.main.async {
+            self.runningStatus = .pause
+        }
+    }
+
+    // 러닝 재개
+    func resumeRunningOnPhone() {
+        guard let workoutSession = workoutSession else { return }
+        
+        // 재개하는 순간 시스템 거리가 얼마나 늘어났나 확인
+        if let distanceType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning),
+           let statistics = workoutBuilder?.statistics(for: distanceType) {
+            let meters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0
+            let currentSystemKM = meters / 1000.0
+            
+            // 일시정지 중에 몰래 쌓인 유령 거리를 계산해서 보정값 변수에 누적
+            if currentSystemKM > self.lastSystemDistanceKM {
+                let ghostDistance = currentSystemKM - self.lastSystemDistanceKM
+                self.pausedDistanceOffsetKM += ghostDistance
+            }
+        }
+        
+        workoutSession.resume()
+        startTimer()
+        
+        DispatchQueue.main.async {
+            self.runningStatus = .start
+        }
+    }
     
     // 러닝 종료
     func stopRunningOnPhone() {
         timer?.invalidate()
+        timer = nil
         
-        // 1. 세션 안전 종료 및 빌더 데이터 취합 마무리
+        // 뷰가 파괴되기 전에 현재까지 누적된 순수 최종 실시간 데이터 스냅샷 저장
+        DispatchQueue.main.async {
+            self.summaryData = self.liveRunningData
+        }
+        
         workoutSession?.end()
         workoutBuilder?.endCollection(withEnd: Date()) { [weak self] success, error in
             guard let self = self else { return }
             
-            // 2. 수집된 런타임 러닝 데이터를 HealthKit 데이터베이스에 정식 저장 처리
             self.workoutBuilder?.finishWorkout { _, _ in
                 DispatchQueue.main.async {
                     self.fetchRunningHistory()
@@ -196,15 +244,26 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         
         DispatchQueue.main.async {
             self.isWorkoutRunning = false
+            self.runningStatus = .stop
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                self.showSummary = true
+            }
         }
         
         sendStopSignalToWatch()
     }
     
     // 타이머 시작
-    private func startTimer() {
+    func startTimer() {
+        timer?.invalidate() // 중복 방지
+        
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
+            
+            // 💡 3. 철저한 방어벽: 일시정지(.pause) 상태거나 종료 상태면 초를 올리지 않음
+            guard self.runningStatus == .start else { return }
+            
             self.secondsElapsed += 1
             
             let mins = self.secondsElapsed / 60
@@ -224,57 +283,24 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         }
     }
     
-    // 사용자가 메인 뷰에서 '러닝 시작'을 누르면 호출되는 함수
-    // PhoneRunningViewModel.swift
-//    func prepareAndStartCountdown() {
-//        self.requestAuthorization { [weak self] isAuthorized in
-//            guard let self = self, isAuthorized else { return }
-//            
-//            DispatchQueue.main.async {
-//                self.countdownSeconds = 3
-//                self.isCountingDown = true
-//                // 💡 버튼 누르자마자 화면 전환 트리거 작동!
-//                self.runningStatus = .start
-//                
-//                Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { countdownTimer in
-//                    DispatchQueue.main.async {
-//                        if self.countdownSeconds > 1 {
-//                            self.countdownSeconds -= 1
-//                        } else {
-//                            countdownTimer.invalidate()
-//                            self.isCountingDown = false // 카운트다운 종료
-//                            
-//                            // 💡 카운트다운이 끝난 이 타이밍에 진짜 헬스킷 데이터 수집 시작!
-//                            self.startRunningOnPhone()
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-    
-    // 1. 홈화면 버튼을 누를 때 호출되는 함수
-    // PhoneRunningViewModel.swift
+    // 러닝 시작 버튼 클릭 시 실행되는 함수
     func startCountdownPhase() {
-        // 1️⃣ 묻지도 따지지도 않고 메인 스레드에서 카운트다운 신호부터 확실하게 켭니다!
         DispatchQueue.main.async {
             self.countdownSeconds = 3
             self.isCountingDown = true
             
-            // 2️⃣ 상태가 바뀐 걸 확인한 뒤, 헬스킷 권한 확인 및 화면 전환을 실행합니다.
             self.requestAuthorization { [weak self] isAuthorized in
                 guard let self = self, isAuthorized else { return }
                 
                 DispatchQueue.main.async {
-                    self.runningStatus = .start // 화면 띄우기
+                    self.runningStatus = .start
                 }
             }
         }
     }
     
-    // 2. 💡 화면이 완전히 뜬 후 실행될 타이머 로직 (전체 복원)
+    // 화면이 완전히 뜬 후 실행될 타이머 로직
     func startCountdownTimer() {
-        // 중복 방지 체크
         guard isCountingDown else { return }
         
         Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { countdownTimer in
@@ -282,11 +308,8 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                 if self.countdownSeconds > 1 {
                     self.countdownSeconds -= 1
                 } else {
-                    // 0초가 되기 전에 타이머를 끄고 오버레이를 걷어냅니다.
                     countdownTimer.invalidate()
                     self.isCountingDown = false
-                    
-                    // 카운트다운이 완벽히 종료된 시점에 헬스킷 세션을 시작합니다.
                     self.startRunningOnPhone()
                 }
             }
@@ -296,23 +319,29 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
 
 // MARK: HKWorkoutSession & LiveWorkoutBuilder 델리게이트 스펙 확장
 extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
-    // 실시간으로 새로운 건강 데이터가 들어올 때 호출되는 함수
     func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
+        
         guard let distanceType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning) else { return }
         
-        // 거리가 포함되어 있다면 실시간 업데이트
         if collectedTypes.contains(distanceType) {
             if let statistics = workoutBuilder.statistics(for: distanceType) {
-                let meters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0
+                let currentSystemMeters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0
+                let currentSystemKM = currentSystemMeters / 1000.0
                 
                 DispatchQueue.main.async {
-                    self.totalDistanceKM = meters / 1000.0
-                    self.liveRunningData.distanceKM = self.totalDistanceKM
+                    // 1. 🔥 오직 달리는 중(.start)일 때만 화면 데이터를 갱신합니다.
+                    if self.runningStatus == .start {
+                        // 2. 🔥 [마법의 수식] 시스템 전체 누적 거리에서 '일시정지 중 쌓인 유령 거리'를 빼서 순수 달린 거리만 남깁니다!
+                        let pureDistance = currentSystemKM - self.pausedDistanceOffsetKM
+                        
+                        // 음수 방어벽을 쳐주고 데이터를 대입합니다.
+                        self.liveRunningData.distanceKM = max(0.0, pureDistance)
+                    }
                     
-                    // 페이스 역산 처리
-                    if self.secondsElapsed > 0 && self.totalDistanceKM > 0 {
+                    // 페이스 계산 (보정된 순수 거리를 기반으로 계산하므로 정확해집니다)
+                    if self.secondsElapsed > 0 && self.liveRunningData.distanceKM > 0 {
                         let totalMins = Double(self.secondsElapsed) / 60.0
-                        let paceValue = totalMins / self.totalDistanceKM
+                        let paceValue = totalMins / self.liveRunningData.distanceKM
                         let paceMins = Int(paceValue)
                         let paceSecs = Int((paceValue - Double(paceMins)) * 60.0)
                         
@@ -324,7 +353,7 @@ extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
             }
         }
         
-        // 심박수가 포함되어 있다면 실시간 업데이트
+        // 심박수 로직 (기존 유지)
         guard let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return }
         if collectedTypes.contains(heartRateType) {
             if let statistics = workoutBuilder.statistics(for: heartRateType) {
@@ -336,22 +365,24 @@ extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
         }
     }
     
-    // 운동 중 이벤트가 발생했을 때 호출되는 함수
-    func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {
-        // 이벤트 런타임 핸들링이 필요 없을 경우 비워두어도 프로토콜은 만족합니다.
-    }
+    func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) { }
     
     // HKWorkoutSessionDelegate - 운동 세션 상태가 변할 때 호출되는 함수
     func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState, from fromState: HKWorkoutSessionState, date: Date) {
         DispatchQueue.main.async {
             switch toState {
             case .running:
-                self.runningStatus = .start
-                self.isWorkoutRunning = true
+                // 💡 5. 핵심 버그 차단: 우리가 수동으로 일시정지(.pause)했거나 완전히 종료(.stop) 중인 상태라면
+                // 비동기 헬스킷 세션 복구 이벤트가 오더라도 데이터를 억지로 .start로 뒤집지 못하게 차단합니다.
+                if self.runningStatus != .stop && self.runningStatus != .pause {
+                    self.runningStatus = .start
+                    self.isWorkoutRunning = true
+                }
             case .paused:
-                self.runningStatus = .pause
+                if self.runningStatus != .stop {
+                    self.runningStatus = .pause
+                }
             case .ended:
-                self.runningStatus = .stop
                 self.isWorkoutRunning = false
             default :
                 break
@@ -359,7 +390,6 @@ extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
         }
     }
     
-    // HKWorkoutSessionDelegate - 운동 세션 중 에러가 났을 때 호출되는 함수
     func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
         print(" 런타임 운동 세션 에러 발생: \(error.localizedDescription)")
     }

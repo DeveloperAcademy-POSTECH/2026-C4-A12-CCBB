@@ -43,7 +43,7 @@ struct RunningSummaryView: View {
                 HStack {
                     Spacer()
                     Button(action: {
-                        dismiss() // 닫기 클릭 시 이전 런 대시보드 탈출 및 홈 이동
+                        dismiss()
                     }) {
                         Image(systemName: "xmark")
                             .font(.title2).bold()

@@ -61,9 +61,13 @@ struct PhoneRunningView: View {
                 HStack(spacing: 16) {
                     // 일시정지 버튼
                     Button(action: {
-                        // need action
+                        if viewModel.runningStatus == .start {
+                            viewModel.pauseRunningOnPhone()
+                        } else {
+                            viewModel.resumeRunningOnPhone()
+                        }
                     }) {
-                        Text("일시정지")
+                        Text(viewModel.runningStatus == .start ? "일시정지" : "러닝 재개")
                             .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -95,9 +99,21 @@ struct PhoneRunningView: View {
             .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
         }
         .animation(.easeInOut(duration: 0.3), value: viewModel.isCountingDown)
-        // 💡 핵심: 화면이 눈앞에 똭 나타난 이 타이밍에 카운트다운 타이머 작동!
         .onAppear {
             viewModel.startCountdownTimer()
+        }
+        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
+            viewModel.runningStatus = .ready
+        }) {
+            if let data = viewModel.summaryData {
+                RunningSummaryView(
+                    distanceKM: data.distanceKM,
+                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
+                    paceString: data.paceString,
+                    currentCheckpointName: "서울", // 실제 활성화된 체크포인트 데이터 변수 대입
+                    bgImageName: "SEOUL"            // 매칭되는 배경 이미지 에셋명 대입
+                )
+            }
         }
     }
 }

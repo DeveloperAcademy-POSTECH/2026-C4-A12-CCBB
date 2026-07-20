@@ -97,7 +97,7 @@ struct HomeView: View {
                 .padding(.top,40)
                 .padding(.bottom, 41)
                 
-                // 🎨 카드 스타일링 핵심
+                // 카드 스타일링 핵심
                 .background(
                     RoundedRectangle(cornerRadius: 16)
                         .background(.ultraThinMaterial)
@@ -187,7 +187,6 @@ struct HomeView: View {
                 Spacer()
                 
                 Button(action: {
-                    // 뷰모델에 이미 만들어두신 카운트다운 및 시작 로직 호출
                     withAnimation(.easeInOut) {
                         viewModel.startCountdownPhase()
                     }
@@ -195,7 +194,7 @@ struct HomeView: View {
                     Text("러닝 시작")
                         .font(.system(size: 17, weight: .bold))
                         .foregroundColor(Color(hex: 0x222222))
-                        .frame(width: 334, height: 52)         // 카드 높이 고정
+                        .frame(width: 334, height: 52)
                         .background(.white)
                         .cornerRadius(30)
                 }
@@ -204,20 +203,42 @@ struct HomeView: View {
             }
             
         }
-        // HomeView.swift의 fullScreenCover 부분
+//        .fullScreenCover(isPresented: Binding(
+//            get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
+//            set: { isPresented in
+//                if !isPresented { viewModel.runningStatus = .ready }
+//            }
+//        )) {
+//            PhoneRunningView(viewModel: viewModel)
+//        }
         .fullScreenCover(isPresented: Binding(
-            get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
-            set: { isPresented in
-                if !isPresented { viewModel.runningStatus = .ready }
-            }
-        )) {
-            PhoneRunningView(viewModel: viewModel)
-        }
+                    get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
+                    set: { _ in }
+                )) {
+                    PhoneRunningView(viewModel: self.viewModel)
+                }
+                
+                // 2. 💡 안전 지대에 배치된 요약 화면 제어
+                .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
+                    // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
+                    // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
+                    viewModel.runningStatus = .ready
+                }) {
+                    if let data = viewModel.summaryData {
+                        RunningSummaryView(
+                            distanceKM: data.distanceKM,
+                            durationSeconds: TimeInterval(viewModel.secondsElapsed),
+                            paceString: data.paceString,
+                            currentCheckpointName: "서울",
+                            bgImageName: "SEOUL"
+                        )
+                    }
+                }
         
     }
 }
 
 #Preview {
-    HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
+    HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 12.64, friendTotalDistanceKM: 5.86)
 }
 
