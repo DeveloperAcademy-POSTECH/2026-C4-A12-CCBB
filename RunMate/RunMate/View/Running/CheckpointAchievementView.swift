@@ -65,6 +65,9 @@ struct CheckpointAchievementView: View {
                 .padding(.bottom, 32)
             }
         }
+        .onAppear {
+            HapticManager.shared.notification(type: .success)
+        }
     }
 }
 

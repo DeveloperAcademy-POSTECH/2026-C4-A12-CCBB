@@ -290,19 +290,16 @@ struct HomeView: View {
                                     distanceKM: data.distanceKM,
                                     durationSeconds: TimeInterval(viewModel.secondsElapsed),
                                     paceString: data.paceString,
-                                    currentCheckpointName: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM).rawValue,
-                                    bgImageName: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM).bgImageName
+                                    checkpoint: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM)
                                 )
                             } else {
-                                EmptyView() // 🛡️ 데이터 nil 방어벽
+                                EmptyView()
                             }
                             
                         case .ready:
-                            // 대기 상태일 때는 모달 내부를 비워둡니다.
                             EmptyView()
                         }
                     }
-                    // 🎬 화면 상태(runningStatus)가 바뀔 때 뚝뚝 끊기지 않고 부드럽게 사르륵 전환
                     .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
                 }
         
