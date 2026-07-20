@@ -7,11 +7,18 @@ import SwiftUI
 
 struct NamebuildView: View {
     @State private var nickname: String = ""
-
+    @State private var isSaving = false
+    @State private var errorMessage: String?
+    
+    @AppStorage("currentUserID") private var currentUserID = ""
+    @Environment(\.dismiss) private var dismiss
+    
+    private let cloudManager = CloudKitManager()
+    
     var body: some View {
         ZStack {
             Color(hex: 0x121212).ignoresSafeArea()
-
+            
             VStack(alignment: .leading, spacing: 0) {
                 Image("character_mockup")
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -21,16 +28,16 @@ struct NamebuildView: View {
                     Text("닉네임을 입력해주세요.")
                         .font(.system(size: 17))
                         .foregroundStyle(.white)
-
+                    
                     Spacer()
-
-                    Text("\(nickname.count)/8")
+                    
+                    Text("\(nickname.count)/6")
                         .font(.system(size: 12))
                         .foregroundStyle(nickname.count >= 8 ? .red : Color(hex: 0xFFFFFF).opacity(0.3))
                 }
                 .padding(.trailing, 20)
                 .padding(.bottom, 8)
-
+                
                 TextField("", text: $nickname)
                     .font(.system(size: 17))
                     .foregroundStyle(.white)
@@ -40,17 +47,33 @@ struct NamebuildView: View {
                         RoundedRectangle(cornerRadius: 26)
                             .fill(Color(hex: 0x848484).opacity(0.5))
                     )
-                //글자 제한수 8
+                //글자 제한수 6
                     .onChange(of: nickname) { _, newValue in
-                        if newValue.count > 8 {
-                            nickname = String(newValue.prefix(8))
+                        if newValue.count > 6 {
+                            nickname = String(newValue.prefix(6))
                         }
                     }
-
+                
                 Spacer()
-
+                
                 Button {
-
+                    Task {
+                        isSaving = true
+                        defer { isSaving = false }
+                        
+                        do {
+                            let newUser = try await cloudManager.createUser(
+                                nickname: nickname
+                            )
+                            
+                            currentUserID = newUser.id
+                            dismiss() // 저장 성공 후 닫기
+                                
+                        } catch {
+                            errorMessage = "유저 저장에 실패했어요."
+                            print(error)
+                        }
+                    }
                 } label: {
                     Text("완료")
                         .font(.system(size: 17))
