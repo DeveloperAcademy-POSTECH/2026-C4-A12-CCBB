@@ -17,8 +17,6 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     @Published var runningStatus: RunningStatus = .ready
     @Published var countdownSeconds: Int = 3 // 실시간 카운트다운 숫자 (3, 2, 1)
     @Published var isCountingDown: Bool = false // 카운트다운 화면을 띄울지 여부
-    
-    @Published var showSummary: Bool = false
     @Published var summaryData: RunningData? // 종료 시점의 데이터 박제
     
     private let healthStore = HKHealthStore()
@@ -245,10 +243,6 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         DispatchQueue.main.async {
             self.isWorkoutRunning = false
             self.runningStatus = .stop
-            
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                self.showSummary = true
-            }
         }
         
         sendStopSignalToWatch()

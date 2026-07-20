@@ -204,36 +204,59 @@ struct HomeView: View {
             
         }
 //        .fullScreenCover(isPresented: Binding(
-//            get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
-//            set: { isPresented in
-//                if !isPresented { viewModel.runningStatus = .ready }
+//                    get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
+//                    set: { _ in }
+//                )) {
+//                    PhoneRunningView(viewModel: self.viewModel)
+//                }
+//                
+//        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
+//            // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
+//            // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
+//            viewModel.runningStatus = .ready
+//        }) {
+//            if let data = viewModel.summaryData {
+//                RunningSummaryView(
+//                    distanceKM: data.distanceKM,
+//                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
+//                    paceString: data.paceString,
+//                    currentCheckpointName: "서울",
+//                    bgImageName: "SEOUL"
+//                )
 //            }
-//        )) {
-//            PhoneRunningView(viewModel: viewModel)
 //        }
+        // HomeView.swift 파일의 body 바깥쪽 하단 영역
+
+        // 💡 1개의 fullScreenCover만 사용합니다. (.ready 상태가 아닐 때는 항상 떠있음)
         .fullScreenCover(isPresented: Binding(
-                    get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
-                    set: { _ in }
-                )) {
-                    PhoneRunningView(viewModel: self.viewModel)
-                }
-                
-                // 2. 💡 안전 지대에 배치된 요약 화면 제어
-                .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
-                    // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
-                    // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
-                    viewModel.runningStatus = .ready
-                }) {
+            get: { viewModel.runningStatus != .ready }, // ready가 아니면 무조건 모달 유지!
+            set: { isPresented in
+                // X 버튼(dismiss)을 눌러 모달이 닫힐 때 비로소 .ready로 초기화
+                if !isPresented { viewModel.runningStatus = .ready }
+            }
+        )) {
+            // 🔥 모달창 내부에서 상태에 따라 화면만 교체합니다.
+            Group {
+                // 종료(.stop) 상태면 요약 화면 렌더링
+                if viewModel.runningStatus == .stop {
                     if let data = viewModel.summaryData {
                         RunningSummaryView(
                             distanceKM: data.distanceKM,
                             durationSeconds: TimeInterval(viewModel.secondsElapsed),
                             paceString: data.paceString,
-                            currentCheckpointName: "서울",
-                            bgImageName: "SEOUL"
+                            currentCheckpointName: "수원",
+                            bgImageName: "SUWON"
                         )
                     }
                 }
+                // 그 외(.start, .pause) 상태면 러닝 측정 화면 렌더링
+                else {
+                    PhoneRunningView(viewModel: self.viewModel)
+                }
+            }
+            // (선택) 화면이 교체될 때 딱딱하게 바뀌지 않고 스르륵(Crossfade) 바뀌게 하려면 추가
+            .animation(.easeInOut, value: viewModel.runningStatus)
+        }
         
     }
 }
