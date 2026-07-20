@@ -33,7 +33,7 @@ struct NamebuildView: View {
                     
                     Text("\(nickname.count)/6")
                         .font(.system(size: 12))
-                        .foregroundStyle(nickname.count >= 8 ? .red : Color(hex: 0xFFFFFF).opacity(0.3))
+                        .foregroundStyle(nickname.count >= 6 ? .red : Color(hex: 0xFFFFFF).opacity(0.3))
                 }
                 .padding(.trailing, 20)
                 .padding(.bottom, 8)
