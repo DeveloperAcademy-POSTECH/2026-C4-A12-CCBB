@@ -10,6 +10,7 @@ import SwiftUI
 struct NoFriendHomeView: View {
     @Binding var user: UserData
     @State private var isProfilePresented = false
+    @State private var isFriendPresented = false
     
     var body: some View {
         ZStack{
@@ -116,8 +117,8 @@ struct NoFriendHomeView: View {
                     }
                     .buttonStyle(PlainButtonStyle())
                     
-                    Button(action: {
-                    }) {
+                    Button{isFriendPresented = true
+                    }label: {
                         VStack(spacing: 12) {
                             Text("\(Image(systemName: "plus"))")
                                 .font(.system(size: 22, weight: .bold))
@@ -165,6 +166,12 @@ struct NoFriendHomeView: View {
                     isPresented: $isProfilePresented
                 )
             }
+            else if isFriendPresented {
+                FriendAddOverlay(
+                    user: $user,
+                    isPresented: $isFriendPresented
+                )
+            }
         }
     }
 }
@@ -186,41 +193,41 @@ struct NoFriendHomeView: View {
 }
 
 
-private struct ProfileEditOverlay: View {
+struct ProfileEditOverlay: View {
     @Binding var user: UserData
     @Binding var isPresented: Bool
-
+    
     @State private var draftNickname = ""
     @State private var isSaving = false
     @FocusState private var isNicknameFocused: Bool
-
+    
     private let cloudManager = CloudKitManager()
-
+    
     private var trimmedNickname: String {
         draftNickname.trimmingCharacters(in: .whitespacesAndNewlines)
     }
-
+    
     var body: some View {
         ZStack {
             Color.black.opacity(0.5)
                 .ignoresSafeArea()
-
+            
             VStack(alignment: .leading, spacing: 27) {
                 VStack(alignment: .leading, spacing: 6){
-                Text("내 코드")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
-
-                Text(user.inviteCode)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color(hex: 0xC9FF3F))
-                        
-                    }
+                    Text("내 코드")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.white)
+                    
+                    Text(user.inviteCode)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color(hex: 0xC9FF3F))
+                    
+                }
                 VStack(alignment:.leading, spacing:16){
-                Text("닉네임 변경하기")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
-
+                    Text("닉네임 변경하기")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.white)
+                    
                     HStack {
                         TextField("", text: $draftNickname)
                             .focused($isNicknameFocused)
@@ -239,42 +246,48 @@ private struct ProfileEditOverlay: View {
                             .foregroundStyle(.white.opacity(0.5))
                     }
                 }
-
+                
                 HStack(spacing: 8) {
-                    Button("취소") {
+                    Button(action: {
                         isPresented = false
+                    }) {
+                        Text("취소")
+                            .frame(maxWidth: .infinity, minHeight: 44) // 💡 프레임을 버튼 라벨 안으로 이동!
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
                     .background(.gray.opacity(0.7), in: Capsule())
                     .foregroundStyle(.white)
-
-                    Button("변경") {
+                    
+                    Button{
                         Task {
                             guard !trimmedNickname.isEmpty else { return }
-
+                            
                             isSaving = true
                             defer { isSaving = false }
-
+                            
                             do {
                                 var updatedUser = user
                                 updatedUser.nickname = trimmedNickname
-
+                                
                                 try await cloudManager.saveUser(updatedUser)
-
-                                user = updatedUser
-                                isPresented = false
-
+                                
+                                await MainActor.run {
+                                    self.user = updatedUser // 이 순간 즉시 HomeView의 닉네임이 바뀜
+                                    self.isPresented = false // 창 닫기
+                                }
                             } catch {
                                 print("닉네임 변경 실패:", error)
                             }
                         }
+                    } label: {
+                        Text("변경")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Capsule())
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
                     .background(.white, in: Capsule())
                     .foregroundStyle(.black)
                     .disabled(
                         trimmedNickname.isEmpty ||
-                        trimmedNickname == user.nickname ||
+                        //     trimmedNickname == user.nickname ||
                         isSaving
                     )
                 }
@@ -285,7 +298,7 @@ private struct ProfileEditOverlay: View {
         }
         .onAppear {
             draftNickname = user.nickname
-
+            
             DispatchQueue.main.async {
                 isNicknameFocused = true // 키보드 자동 표시
             }
