@@ -24,7 +24,7 @@ struct CountdownOverlayView: View {
             
             // 3, 2, 1
             Text("\(viewModel.countdownSeconds)")
-                .font(.system(size: 110, weight: .black, design: .default))
+                .font(.system(size: 110, weight: .black))
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
