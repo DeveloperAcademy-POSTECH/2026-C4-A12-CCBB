@@ -8,11 +8,19 @@
 import SwiftUI
 
 struct HomeView: View {
-    let myTotalDistanceKM: Double
-    let friendTotalDistanceKM: Double
-  //  let cloudManager = CloudKitManager()
+    @Binding var user: UserData
+    let friend: UserData
+    
+    @State private var isProfilePresented = false
     
     
+    private var myTotalDistanceKM: Double {
+        user.totalDistanceKM
+    }
+    
+    private var friendTotalDistanceKM: Double {
+        friend.totalDistanceKM
+    }
     private var totalDistanceKM: Double {
         myTotalDistanceKM + friendTotalDistanceKM
     }
@@ -48,10 +56,10 @@ struct HomeView: View {
                             .padding(10)
                     }
                     .background(.white.opacity(0.7), in: Circle())
-                        .overlay {
-                            Circle()
-                                .stroke(.white.opacity(0.8), lineWidth: 1)
-                        }
+                    .overlay {
+                        Circle()
+                            .stroke(.white.opacity(0.8), lineWidth: 1)
+                    }
                 }
                 .padding(.vertical,10)
                 .padding(.horizontal,20)
@@ -109,10 +117,10 @@ struct HomeView: View {
                 
                 
                 HStack(alignment: .center, spacing: 22){
-                    Button(action: {
+                    Button(action: {isProfilePresented = true
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(user.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -145,7 +153,7 @@ struct HomeView: View {
                     Button(action: {
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(friend.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -190,15 +198,41 @@ struct HomeView: View {
                         .background(.white)
                         .cornerRadius(30)
                 }
-               // .buttonStyle(PlainButtonStyle())
+                // .buttonStyle(PlainButtonStyle())
             }
             
+        }.overlay {
+            if isProfilePresented {
+                ProfileEditOverlay(
+                    user: $user,
+                    isPresented: $isProfilePresented
+                )
+            }
         }
         
     }
 }
 
 #Preview {
-    HomeView(myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
+    HomeView(user: .constant(
+        UserData(
+            id: "preview-user",
+            nickname: "루크",
+            inviteCode: "#123456",
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: false,
+            roomID: nil
+        )
+    ), friend: UserData(
+        id: "preview-friend",
+        nickname: "젠",
+        inviteCode: "#654321",
+        totalDistanceKM: 13.27,
+        liveDistanceKM: 0,
+        isRunning: false,
+        roomID: "preview-room"
+    )
+    )
 }
 

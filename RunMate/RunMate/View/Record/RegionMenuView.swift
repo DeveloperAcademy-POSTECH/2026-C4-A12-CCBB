@@ -73,8 +73,16 @@ struct RegionMenuView: View {
         .frame(width: 362, height: 139)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.clear)
-                .glassEffect(.regular.tint(Color(hex: 0x000000).opacity(0.1)), in: RoundedRectangle(cornerRadius: 16))
+                .background(.ultraThinMaterial)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.white.opacity(0.1))
+                )
+        )
+        .cornerRadius(16)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.white.opacity(0.2), lineWidth: 1)
         )
     }
 }
