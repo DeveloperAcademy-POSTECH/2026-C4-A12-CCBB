@@ -39,7 +39,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     }
     
     //  공유 권한 요청에 share(쓰기) 권한 명시 추가 (세션 시작을 위해 필수)
-    func requestAuthorization() {
+    func requestAuthorization(completion: @escaping (Bool) -> Void) {
         let typesToRead: Set = [
             HKQuantityType.workoutType(),
             HKQuantityType(.distanceWalkingRunning),
@@ -48,13 +48,18 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         ]
         
         let typesToShare: Set = [
-            HKQuantityType.workoutType() // 세션 생성 위해 런타임에 운동 쓰기 권한 동반 필요
+            HKQuantityType.workoutType()
         ]
         
-        DispatchQueue.main.async {
-            self.healthStore.requestAuthorization(toShare: typesToShare, read: typesToRead) { success, _ in
+        // 비동기 권한 요청
+        healthStore.requestAuthorization(toShare: typesToShare, read: typesToRead) { success, error in
+            DispatchQueue.main.async {
                 if success {
                     self.fetchRunningHistory()
+                    completion(true) // 성공 신호 전달
+                } else {
+                    print("HealthKit 권한 거부 또는 에러")
+                    completion(false)
                 }
             }
         }
@@ -139,24 +144,36 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             // 3. 빌더에게 실시간으로 폰 센서 소스 연결 지시
             workoutBuilder?.dataSource = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: configuration)
             
-            // 4. 세션 타임라인 스타트 타임 뵤도
+            // 4. 세션 타임라인 스타트 타임 부여
             let startDate = Date()
             workoutSession?.startActivity(with: startDate)
-            workoutBuilder?.beginCollection(withStart: startDate) { success, error in
+            workoutBuilder?.beginCollection(withStart: startDate) { [weak self] success, error in
+                guard let self = self else { return }
+                
                 if success {
                     print("아이폰 실시간 HKWorkoutSession 데이터 수집 개시 완료")
+                    
+                    // 💡 중요: UI를 바꾸고 타이머를 켜는 모든 행위는 메인 스레드 강제 지정!
+                    DispatchQueue.main.async {
+                        self.liveRunningData = RunningData()
+                        self.isWorkoutRunning = true
+                        
+                        // 💡 델리게이트가 늦게 반응할 것을 대비해, 개시 완료 시점에 상태를 확실하게 .start로 변경!
+                        self.runningStatus = .start
+                        self.isCountingDown = false
+                        
+                        self.startTimer()
+                    }
+                } else if let error = error {
+                    print("빌더 개시 실패: \(error.localizedDescription)")
                 }
             }
-            
-            DispatchQueue.main.async {
-                self.liveRunningData = RunningData()
-                self.isWorkoutRunning = true
-            }
-            
-            startTimer()
-            
         } catch {
             print("HKWorkoutSession 생성 실패: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                self.isCountingDown = false
+                self.runningStatus = .ready
+            }
         }
     }
     
@@ -208,23 +225,68 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     }
     
     // 사용자가 메인 뷰에서 '러닝 시작'을 누르면 호출되는 함수
-    func prepareAndStartCountdown() {
-        self.countdownSeconds = 3
-        self.isCountingDown = true
-        
-        // 1초마다 카운팅하는 전용 타이머 작동
-        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] countdownTimer in
-            guard let self = self else { return }
+    // PhoneRunningViewModel.swift
+//    func prepareAndStartCountdown() {
+//        self.requestAuthorization { [weak self] isAuthorized in
+//            guard let self = self, isAuthorized else { return }
+//            
+//            DispatchQueue.main.async {
+//                self.countdownSeconds = 3
+//                self.isCountingDown = true
+//                // 💡 버튼 누르자마자 화면 전환 트리거 작동!
+//                self.runningStatus = .start
+//                
+//                Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { countdownTimer in
+//                    DispatchQueue.main.async {
+//                        if self.countdownSeconds > 1 {
+//                            self.countdownSeconds -= 1
+//                        } else {
+//                            countdownTimer.invalidate()
+//                            self.isCountingDown = false // 카운트다운 종료
+//                            
+//                            // 💡 카운트다운이 끝난 이 타이밍에 진짜 헬스킷 데이터 수집 시작!
+//                            self.startRunningOnPhone()
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
+    
+    // 1. 홈화면 버튼을 누를 때 호출되는 함수
+    // PhoneRunningViewModel.swift
+    func startCountdownPhase() {
+        // 1️⃣ 묻지도 따지지도 않고 메인 스레드에서 카운트다운 신호부터 확실하게 켭니다!
+        DispatchQueue.main.async {
+            self.countdownSeconds = 3
+            self.isCountingDown = true
             
+            // 2️⃣ 상태가 바뀐 걸 확인한 뒤, 헬스킷 권한 확인 및 화면 전환을 실행합니다.
+            self.requestAuthorization { [weak self] isAuthorized in
+                guard let self = self, isAuthorized else { return }
+                
+                DispatchQueue.main.async {
+                    self.runningStatus = .start // 화면 띄우기
+                }
+            }
+        }
+    }
+    
+    // 2. 💡 화면이 완전히 뜬 후 실행될 타이머 로직 (전체 복원)
+    func startCountdownTimer() {
+        // 중복 방지 체크
+        guard isCountingDown else { return }
+        
+        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { countdownTimer in
             DispatchQueue.main.async {
                 if self.countdownSeconds > 1 {
                     self.countdownSeconds -= 1
                 } else {
-                    // 3, 2, 1 카운트다운이 완전히 종료된 시점 (0초가 되기 직전)
-                    countdownTimer.invalidate() // 카운트다운 타이머 정지
-                    self.isCountingDown = false // 카운트다운 오버레이 닫기
+                    // 0초가 되기 전에 타이머를 끄고 오버레이를 걷어냅니다.
+                    countdownTimer.invalidate()
+                    self.isCountingDown = false
                     
-                    // 실제 HealthKit 세션 및 러닝 데이터 수집 시작!
+                    // 카운트다운이 완벽히 종료된 시점에 헬스킷 세션을 시작합니다.
                     self.startRunningOnPhone()
                 }
             }

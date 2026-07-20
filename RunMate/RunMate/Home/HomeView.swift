@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct HomeView: View {
+    @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
+    @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
+    
     let myTotalDistanceKM: Double
     let friendTotalDistanceKM: Double
   //  let cloudManager = CloudKitManager()
@@ -24,6 +27,8 @@ struct HomeView: View {
     var nextLocationDistance: Double{
         Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM - totalDistanceKM
     }
+    
+    
     
     var body: some View {
         ZStack{
@@ -182,23 +187,37 @@ struct HomeView: View {
                 Spacer()
                 
                 Button(action: {
+                    // 뷰모델에 이미 만들어두신 카운트다운 및 시작 로직 호출
+                    withAnimation(.easeInOut) {
+                        viewModel.startCountdownPhase()
+                    }
                 }) {
                     Text("러닝 시작")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(Color(hex:0x222222))
-                        .frame(width:334,height: 52)         // 카드 높이 고정
+                        .foregroundColor(Color(hex: 0x222222))
+                        .frame(width: 334, height: 52)         // 카드 높이 고정
                         .background(.white)
                         .cornerRadius(30)
                 }
-               // .buttonStyle(PlainButtonStyle())
+                // 카운트다운 중이거나 이미 달리는 중일 때는 버튼이 중복으로 눌리지 않게 막아줍니다.
+                //.disabled(viewModel.isCountingDown || viewModel.runningStatus != .ready)
             }
             
+        }
+        // HomeView.swift의 fullScreenCover 부분
+        .fullScreenCover(isPresented: Binding(
+            get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
+            set: { isPresented in
+                if !isPresented { viewModel.runningStatus = .ready }
+            }
+        )) {
+            PhoneRunningView(viewModel: viewModel)
         }
         
     }
 }
 
 #Preview {
-    HomeView(myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
+    HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 12.93, friendTotalDistanceKM: 13.27)
 }
 

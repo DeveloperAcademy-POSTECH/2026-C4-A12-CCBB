@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PhoneRunningView: View {
-    @StateObject private var viewModel = PhoneRunningViewModel()
+    @ObservedObject var viewModel: PhoneRunningViewModel
     let targetDistance = Checkpoint.suwon.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
     
     var body: some View {
@@ -89,11 +89,15 @@ struct PhoneRunningView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
+            
+            CountdownOverlayView(viewModel: viewModel)
+            .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
+            .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
         }
+        .animation(.easeInOut(duration: 0.3), value: viewModel.isCountingDown)
+        // 💡 핵심: 화면이 눈앞에 똭 나타난 이 타이밍에 카운트다운 타이머 작동!
         .onAppear {
-            // 화면이 나타나면 테스트용 혹은 실제 측정 시작
-            viewModel.requestAuthorization()
-            viewModel.startRunningOnPhone()
+            viewModel.startCountdownTimer()
         }
     }
 }
@@ -130,5 +134,5 @@ struct CustomProgressBar: View {
 }
 
 #Preview {
-    PhoneRunningView()
+    PhoneRunningView(viewModel: PhoneRunningViewModel())
 }
