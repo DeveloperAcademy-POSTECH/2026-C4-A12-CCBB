@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PhoneRunningView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
-    let targetDistance = Checkpoint.suwon.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
+    let targetDistance = Checkpoint.sahara.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
     
     var body: some View {
         ZStack {
@@ -102,19 +102,6 @@ struct PhoneRunningView: View {
         .onAppear {
             viewModel.startCountdownTimer()
         }
-//        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
-//            viewModel.runningStatus = .ready
-//        }) {
-//            if let data = viewModel.summaryData {
-//                RunningSummaryView(
-//                    distanceKM: data.distanceKM,
-//                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
-//                    paceString: data.paceString,
-//                    currentCheckpointName: "서울", // 실제 활성화된 체크포인트 데이터 변수 대입
-//                    bgImageName: "SEOUL"            // 매칭되는 배경 이미지 에셋명 대입
-//                )
-//            }
-//        }
     }
 }
 

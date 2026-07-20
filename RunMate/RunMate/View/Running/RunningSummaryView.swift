@@ -15,13 +15,11 @@ struct RunningSummaryView: View {
     let durationSeconds: TimeInterval
     let paceString: String
     
-    // 현재 유저가 통과한 체크포인트 (동적 메시지 및 배경 분기용)
-    let currentCheckpointName: String //"수원", "서울"
-    let bgImageName: String // SUWON
+    let checkpoint: Checkpoint
 
     var body: some View {
         ZStack {
-            Image(bgImageName)
+            Image(checkpoint.bgImageName)
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
@@ -59,7 +57,7 @@ struct RunningSummaryView: View {
                 VStack(spacing: 0) {
                     // 말풍선
                     VStack(spacing: 0) {
-                        Text("드디어 \(currentCheckpointName.을를) 돌파했네요!")
+                        Text("드디어 \(checkpoint.id.을를) 돌파했네요!")
                             .font(.callout).bold()
                             .foregroundColor(.black)
                             .padding(.horizontal, 24)
@@ -138,7 +136,6 @@ struct RunningSummaryView: View {
         distanceKM: 13.46,
         durationSeconds: 2523,
         paceString: "07’59”",
-        currentCheckpointName: "수원",
-        bgImageName: "SUWON"
+        checkpoint: .sahara
     )
 }

@@ -33,6 +33,16 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     private var lastSystemDistanceKM: Double = 0.0
     private var pausedDistanceOffsetKM: Double = 0.0
     
+    private var achievedCheckpointIds: Set<String> = [] // 이번 러닝 세션 중에 이미 달성해서 팝업을 띄운 체크포인트 ID들을 저장 (중복 팝업 방지)
+    @Published var activeCheckpoint: Checkpoint? // 현재 화면에 띄워줄 활성화된 체크포인트 데이터 정보
+    
+    // 사용자의 기존 누적 거리 + 이번 러닝 실시간 거리 = '총 누적 거리'
+    // (예시 코드이므로 정원님의 실제 유저 DB 누적 거리 변수명에 맞게 조정하세요!)
+    var totalAccumulatedDistanceKM: Double {
+        let previousUserDistance = 15.0 // DB에서 가져온 기존 총 누적 거리 가정
+        return previousUserDistance + liveRunningData.distanceKM
+    }
+    
     override init() {
         super.init()
         
@@ -248,6 +258,28 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         sendStopSignalToWatch()
     }
     
+    // 거리가 바뀔 때마다 체크포인트 도달 여부 확인 함수
+    func checkCheckpointAchievement() {
+        // 달리는 중 상태일 때만 체크합니다.
+        guard runningStatus == .start else { return }
+        
+        // 내 총 누적 거리를 기반으로, Checkpoint 파일에서 '현재 위치'를 계산해옵니다.
+        let currentLoc = Checkpoint.currentLocation(totalDistanceKM: self.totalAccumulatedDistanceKM)
+        
+        // 출발지인 서울(0km)이 아니고, 이번 달리기 판에서 '처음으로 도달한' 도시라면?
+        if currentLoc != .seoul && !achievedCheckpointIds.contains(currentLoc.id) {
+            DispatchQueue.main.async {
+                // 중복으로 뜨지 않게 저장소에 넣고
+                self.achievedCheckpointIds.insert(currentLoc.id)
+                // 팝업에 띄울 도시 정보를 세팅한 뒤
+                self.activeCheckpoint = currentLoc
+                
+                // 🔥 상태를 .checkpoint로 바꿔 화면을 전환합니다!
+                self.runningStatus = .checkpoint
+            }
+        }
+    }
+    
     // 타이머 시작
     func startTimer() {
         timer?.invalidate() // 중복 방지
@@ -323,13 +355,15 @@ extension PhoneRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
                 let currentSystemKM = currentSystemMeters / 1000.0
                 
                 DispatchQueue.main.async {
-                    // 1. 🔥 오직 달리는 중(.start)일 때만 화면 데이터를 갱신합니다.
+                    // 오직 달리는 중(.start)일 때만 화면 데이터를 갱신합니다.
                     if self.runningStatus == .start {
-                        // 2. 🔥 [마법의 수식] 시스템 전체 누적 거리에서 '일시정지 중 쌓인 유령 거리'를 빼서 순수 달린 거리만 남깁니다!
+                        // [마법의 수식] 시스템 전체 누적 거리에서 '일시정지 중 쌓인 유령 거리'를 빼서 순수 달린 거리만 남깁니다!
                         let pureDistance = currentSystemKM - self.pausedDistanceOffsetKM
                         
                         // 음수 방어벽을 쳐주고 데이터를 대입합니다.
                         self.liveRunningData.distanceKM = max(0.0, pureDistance)
+                        
+                        self.checkCheckpointAchievement()
                     }
                     
                     // 페이스 계산 (보정된 순수 거리를 기반으로 계산하므로 정확해집니다)
