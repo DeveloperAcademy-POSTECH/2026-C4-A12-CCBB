@@ -12,9 +12,9 @@ struct HomeView: View {
     let friend: UserData
     
     @State private var isProfilePresented = false
-//    @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
-//    @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
-//    
+    @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
+    @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
+    
     
     private var myTotalDistanceKM: Double {
         user.totalDistanceKM
@@ -223,7 +223,7 @@ struct HomeView: View {
 //                )) {
 //                    PhoneRunningView(viewModel: self.viewModel)
 //                }
-//                
+//
 //        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
 //            // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
 //            // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
@@ -294,7 +294,6 @@ struct HomeView: View {
         liveDistanceKM: 0,
         isRunning: false,
         roomID: "preview-room"
-    )
+    ),viewModel: PhoneRunningViewModel()
     )
 }
-
