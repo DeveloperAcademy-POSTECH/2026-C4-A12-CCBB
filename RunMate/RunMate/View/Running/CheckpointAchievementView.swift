@@ -7,17 +7,14 @@
 
 import SwiftUI
 
-struct CheckpointAchievementView: View {
-    @Binding var isPresented: Bool
-    
-    // 달성한 목적지 이름
-    // Checkpoint.suwon
-    let locationName: String
+struct CheckpointAchievementView: View {    
+    let checkpoint: Checkpoint
+    var onConfirm: () -> Void
     
     var body: some View {
         ZStack {
             // 체크포인트 따라 이미지도 변경 필요
-            Image("SUWON")
+            Image(checkpoint.bgImageName)
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
@@ -40,7 +37,7 @@ struct CheckpointAchievementView: View {
                         .font(.title2)
                         .foregroundColor(.white)
                     
-                    Text("\(locationName) 도착!")
+                    Text("\(checkpoint.rawValue) 도착!")
                         .font(.system(size: 40, weight: .bold))
                         .foregroundColor(.white)
                 }
@@ -53,7 +50,7 @@ struct CheckpointAchievementView: View {
                 
                 Button(action: {
                     withAnimation(.easeInOut) {
-                        isPresented = false
+                        onConfirm()
                     }
                 }) {
                     Text("확인")
@@ -68,13 +65,16 @@ struct CheckpointAchievementView: View {
                 .padding(.bottom, 32)
             }
         }
+        .onAppear {
+            HapticManager.shared.notification(type: .success)
+        }
     }
 }
 
 
 #Preview {
     CheckpointAchievementView(
-        isPresented: .constant(true),
-        locationName: "수원"
+        checkpoint: .sahara,
+        onConfirm: {}
     )
 }
