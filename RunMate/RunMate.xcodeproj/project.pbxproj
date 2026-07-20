@@ -40,6 +40,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		29A68434300E4FE900D6CC70 /* Exceptions for "RunMate" folder in "RunMate" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 29486BA33004C4ED005D73AB /* RunMate */;
+		};
 		905DA89D300772EC00DA2E82 /* Exceptions for "Models" folder in "RunMateWatch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -54,6 +61,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		29486BA63004C4ED005D73AB /* RunMate */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				29A68434300E4FE900D6CC70 /* Exceptions for "RunMate" folder in "RunMate" target */,
+			);
 			path = RunMate;
 			sourceTree = "<group>";
 		};
