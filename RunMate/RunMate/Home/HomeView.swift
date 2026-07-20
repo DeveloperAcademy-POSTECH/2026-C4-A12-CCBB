@@ -8,14 +8,21 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Binding var user: UserData
+    let friend: UserData
+    
+    @State private var isProfilePresented = false
     @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
     @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
     
-    let myTotalDistanceKM: Double
-    let friendTotalDistanceKM: Double
-  //  let cloudManager = CloudKitManager()
     
+    private var myTotalDistanceKM: Double {
+        user.totalDistanceKM
+    }
     
+    private var friendTotalDistanceKM: Double {
+        friend.totalDistanceKM
+    }
     private var totalDistanceKM: Double {
         myTotalDistanceKM + friendTotalDistanceKM
     }
@@ -53,10 +60,10 @@ struct HomeView: View {
                             .padding(10)
                     }
                     .background(.white.opacity(0.7), in: Circle())
-                        .overlay {
-                            Circle()
-                                .stroke(.white.opacity(0.8), lineWidth: 1)
-                        }
+                    .overlay {
+                        Circle()
+                            .stroke(.white.opacity(0.8), lineWidth: 1)
+                    }
                 }
                 .padding(.vertical,10)
                 .padding(.horizontal,20)
@@ -114,10 +121,10 @@ struct HomeView: View {
                 
                 
                 HStack(alignment: .center, spacing: 22){
-                    Button(action: {
+                    Button(action: {isProfilePresented = true
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(user.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -150,7 +157,7 @@ struct HomeView: View {
                     Button(action: {
                     }) {
                         VStack(spacing: 12) {
-                            Text("루크")
+                            Text(friend.nickname)
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
@@ -202,6 +209,13 @@ struct HomeView: View {
                 //.disabled(viewModel.isCountingDown || viewModel.runningStatus != .ready)
             }
             
+        }.overlay {
+            if isProfilePresented {
+                ProfileEditOverlay(
+                    user: $user,
+                    isPresented: $isProfilePresented
+                )
+            }
         }
 //        .fullScreenCover(isPresented: Binding(
 //                    get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
@@ -209,7 +223,7 @@ struct HomeView: View {
 //                )) {
 //                    PhoneRunningView(viewModel: self.viewModel)
 //                }
-//                
+//
 //        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
 //            // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
 //            // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
@@ -307,6 +321,24 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 12.64, friendTotalDistanceKM: 5.86)
+    HomeView(user: .constant(
+        UserData(
+            id: "preview-user",
+            nickname: "루크",
+            inviteCode: "#123456",
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: false,
+            roomID: nil
+        )
+    ), friend: UserData(
+        id: "preview-friend",
+        nickname: "젠",
+        inviteCode: "#654321",
+        totalDistanceKM: 13.27,
+        liveDistanceKM: 0,
+        isRunning: false,
+        roomID: "preview-room"
+    ),viewModel: PhoneRunningViewModel()
+    )
 }
-

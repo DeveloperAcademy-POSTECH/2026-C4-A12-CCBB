@@ -71,7 +71,7 @@ struct RecordIView: View {
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundColor(.white)
 
-                            RegionMenuView(regions: regions, distances: distances)
+                            RegionMenuView(regions: regions, distances: distances, myDistance: 20, friendDistance: 15)
                                 .padding(.top, 202)
                         }
                         .padding(.top, 79)
