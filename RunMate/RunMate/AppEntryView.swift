@@ -18,10 +18,11 @@ struct AppEntryView: View {
     var body: some View {
         Group {
             if currentUserID.isEmpty {
-                SplashView() // 가입 전
+                SplashView  () // 가입 전
 
-            } else if let user {
-                NoFriendHomeView(user: user) // 가입 후
+            } else if let userBinding = Binding($user) {
+                NoFriendHomeView(user: userBinding)
+            
 
             } else if let errorMessage {
                 Text(errorMessage)
