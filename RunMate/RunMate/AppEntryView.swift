@@ -33,7 +33,8 @@ struct AppEntryView: View {
                     HomeView(
                         user: userBinding,
                         friend: friend,
-                        viewModel: PhoneRunningViewModel()
+                        checkpoint: Checkpoint.currentLocation(totalDistanceKM: userBinding.wrappedValue.totalDistanceKM + friend.totalDistanceKM),
+                        viewModel: PhoneRunningViewModel(),
                     )
                     
                 } else {

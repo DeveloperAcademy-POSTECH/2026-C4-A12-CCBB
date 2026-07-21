@@ -9,7 +9,7 @@ import Foundation
 
 enum Checkpoint: String, CaseIterable, Identifiable {
     case seoul = "서울"
-    case sahara = "사하라"
+    case sahara = "사하라 사막"
     case machuPicchu = "마추픽추"
     case pamukkale = "파묵칼레"
     case pinkSandBeach = "핑크샌드 비치"
