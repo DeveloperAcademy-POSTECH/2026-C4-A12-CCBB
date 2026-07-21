@@ -3,7 +3,7 @@
 //  RunMate
 //
 //  Created by 최정원 on 7/13/26.
-//
+
 
 import SwiftUI
 
@@ -56,20 +56,10 @@ struct PhoneRunningView: View {
                 }
                 
                 // 캐릭터
-                // 추후 상황마다 분기 처리 필요!
-//                HStack(spacing: -120) {
-//                    Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
-//                        .frame(height: 220)
-//                        .padding(.top, 20)
-//                    
-//                    Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
-//                        .frame(height: 125)
-//                        .padding(.top, 20)
-//                }
-                
-                Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
-                    .frame(height: 220)
-                    .padding(.top, 20)
+                Character3DView(modelName: "character_running", yAngle: 30.0)
+                    .frame(height: 400)
+                    .padding(.top, 16)
+    
                 
                 Spacer()
                 
