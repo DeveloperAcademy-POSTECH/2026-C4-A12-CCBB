@@ -7,12 +7,13 @@ import SwiftUI
 
 struct WatchrunningView: View {
     @ObservedObject var viewModel: WatchRunningViewModel
+    var onFinished: () -> Void = {}
 
     var body: some View {
         TabView {
             distanceView
 
-            WatchButtonView(viewModel: viewModel)
+            WatchButtonView(viewModel: viewModel, onFinished: onFinished)
         }
         .tabViewStyle(.page)
         .ignoresSafeArea()

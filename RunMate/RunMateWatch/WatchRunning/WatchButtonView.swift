@@ -7,6 +7,7 @@ import SwiftUI
 
 struct WatchButtonView: View {
     @ObservedObject var viewModel: WatchRunningViewModel
+    var onFinished: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 11) {
@@ -17,7 +18,8 @@ struct WatchButtonView: View {
             HStack {
                 controlGroup(
                     systemName: viewModel.isPaused ? "play.fill" : "pause.fill", // 일시정지 상태면 재생 아이콘
-                    label: viewModel.isPaused ? "러닝 재개" : "일시정지"
+                    label: viewModel.isPaused ? "러닝 재개" : "일시정지",
+                    enableAccessibilityFeatures: false
                 ) {
                     if viewModel.isPaused {
                         viewModel.resumeRunning() // 타이머·HealthKit 측정 재개
@@ -29,7 +31,8 @@ struct WatchButtonView: View {
                 Spacer()
 
                 controlGroup(systemName: "stop.fill", label: "러닝 종료") {
-                    // 종료 액션 미연결
+                    viewModel.stopRunning() // 타이머·HealthKit 측정 종료
+                    onFinished() // 기록 화면으로 전환
                 }
             }
             .padding(.horizontal, 29)
@@ -37,9 +40,9 @@ struct WatchButtonView: View {
     }
 
     // 버튼 + 아래 라벨 묶음
-    private func controlGroup(systemName: String, label: String, action: @escaping () -> Void) -> some View {
+    private func controlGroup(systemName: String, label: String, enableAccessibilityFeatures: Bool = true, action: @escaping () -> Void) -> some View {
         VStack(spacing: 11) {
-            controlButton(systemName: systemName, action: action)
+            controlButton(systemName: systemName, label: label, enableAccessibilityFeatures: enableAccessibilityFeatures, action: action)
 
             Text(label)
                 .font(.system(size: 11, weight: .semibold))
@@ -48,8 +51,9 @@ struct WatchButtonView: View {
     }
 
     // 원형 글래스 버튼 (일시정지/재개, 종료 공통 스타일)
-    private func controlButton(systemName: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    @ViewBuilder
+    private func controlButton(systemName: String, label: String, enableAccessibilityFeatures: Bool, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 19, weight: .bold))
                 .foregroundStyle(.white)
@@ -65,6 +69,14 @@ struct WatchButtonView: View {
                 .clipShape(Circle())
         }
         .buttonStyle(.plain)
+
+        if enableAccessibilityFeatures {
+            button
+                .accessibilityLabel(label) // 접근성
+                .handGestureShortcut(.primaryAction) // 검지+엄지 더블탭 제스처로 이 버튼 실행
+        } else {
+            button
+        }
     }
 }
 
