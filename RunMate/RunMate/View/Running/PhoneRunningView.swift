@@ -9,29 +9,34 @@ import SwiftUI
 
 struct PhoneRunningView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
-    let targetDistance = Checkpoint.sahara.targetDistanceKM // 사용자 누적 거리 바탕 현 위치로 설정할 수 있도록 수정 !!
+    let checkpoint: Checkpoint
     
     var body: some View {
         ZStack {
-            // 배경 이미지 - 체크포인트 따라 바뀌도록 설계 필요
-            Image("SEOUL")
+            // 배경 이미지
+            Image(checkpoint.bgImageName)
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
                 // 프로그레스 바 & 지역 이름
-                VStack(spacing: 20) {
+                VStack(spacing: 0) {
                     // (현재 거리 / 목표 거리)
                     CustomProgressBar(
                         currentValue: viewModel.liveRunningData.distanceKM,
-                        targetValue: targetDistance
+                        targetValue: checkpoint.targetDistanceKM
                     )
                     .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                     
-                    Text("서울")
+                    Text(checkpoint.id)
                         .font(.title).bold()
                         .foregroundColor(.white)
+                    
+                    Text(viewModel.liveRunningData.durationString)
+                        .font(.title3).bold()
+                        .foregroundStyle(.white)
                 }
                 .padding(.top, 60)
                 
@@ -94,7 +99,7 @@ struct PhoneRunningView: View {
                 .padding(.bottom, 32)
             }
             
-            CountdownOverlayView(viewModel: viewModel)
+            CountdownOverlayView(viewModel: viewModel, checkpoint: checkpoint)
             .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
             .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
         }
@@ -137,5 +142,5 @@ struct CustomProgressBar: View {
 }
 
 #Preview {
-    PhoneRunningView(viewModel: PhoneRunningViewModel())
+    PhoneRunningView(viewModel: PhoneRunningViewModel(), checkpoint: .sahara)
 }

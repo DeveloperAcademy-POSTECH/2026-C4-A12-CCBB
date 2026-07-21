@@ -9,11 +9,12 @@ import SwiftUI
 
 struct CountdownOverlayView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
+    let checkpoint: Checkpoint
     
     var body: some View {
         ZStack {
             // 사용자 체크포인트에 따라 이미지 변경 필요
-            Image("SEOUL")
+            Image(checkpoint.bgImageName)
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
@@ -37,5 +38,5 @@ struct CountdownOverlayView: View {
 }
 
 #Preview {
-    CountdownOverlayView(viewModel: PhoneRunningViewModel())
+    CountdownOverlayView(viewModel: PhoneRunningViewModel(), checkpoint: .sahara)
 }

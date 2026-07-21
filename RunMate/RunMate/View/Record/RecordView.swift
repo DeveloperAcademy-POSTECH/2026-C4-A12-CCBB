@@ -7,7 +7,10 @@
 
 import SwiftUI
 
-struct RecordIView: View {
+struct RecordView: View {
+    @Environment(\.dismiss) private var dismiss
+    let checkpoint: Checkpoint
+    
     let regions = ["서울", "수원", "전주", "여수", "부산", "도쿄", "알마티", "파리"]
     let distances = [0, 30, 190, 330, 490, 1310, 8500, 9700]
 
@@ -38,7 +41,7 @@ struct RecordIView: View {
     var body: some View {
         ZStack {
             // 배경
-            Image("SEOUL")
+            Image(checkpoint.bgImageName)
                 .ignoresSafeArea()
             Color(hex: 000000)
                 .opacity(0.2)
@@ -50,6 +53,7 @@ struct RecordIView: View {
                         HStack {
                             // 뒤로가기 버튼
                             Button(action: {
+                                dismiss()
                             }) {
                                 Image(systemName: "chevron.backward")
                                     .foregroundStyle(Color(hex: 0x000000))
@@ -89,11 +93,12 @@ struct RecordIView: View {
                 }
             }
         }
+        .navigationBarBackButtonHidden(true)
 
     }
 }
 
 
     #Preview {
-        RecordIView()
+        RecordView(checkpoint: .seoul)
     }
