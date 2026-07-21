@@ -61,16 +61,18 @@ struct FriendAddOverlay: View {
                 }
 
                 HStack(spacing: 12) {
-                    Button("취소") {
+                    
+                    Button(action: {
                         isPresented = false
+                    }) {
+                        Text("취소")
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .foregroundStyle(.white)
+                            .background(
+                                Capsule().stroke(.white.opacity(0.18), lineWidth: 1)
+                            )
                     }
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(.white)
-                    .background(
-                        Capsule().stroke(.white.opacity(0.18), lineWidth: 1)
-                    )
-
-                    Button("등록") {
+                    Button {
                         Task {
                             isSaving = true
                             defer { isSaving = false }
@@ -88,26 +90,23 @@ struct FriendAddOverlay: View {
                                 switch error {
                                 case .userNotFound:
                                     errorMessage = "존재하지 않는 친구 코드예요."
-
                                 case .cannotAddMyself:
                                     errorMessage = "내 코드는 등록할 수 없어요."
-
                                 case .userAlreadyInRoom:
                                     errorMessage = "이미 친구 등록이 되어 있어요."
-
                                 default:
                                     errorMessage = "친구 등록에 실패했어요."
                                 }
-
-                                print("친구 등록 실패:", error)
-
                             } catch {
                                 errorMessage = String(describing: error)
-                            }                        }
+                            }
+                        }
+                    } label: {
+                        Text("등록")
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .foregroundStyle(.black)
+                            .background(.white, in: Capsule())
                     }
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(.black)
-                    .background(.white, in: Capsule())
                     .disabled(inviteDigits.count != 6 || isSaving)
                     .opacity(inviteDigits.count == 6 ? 1 : 0.45)
                 }
