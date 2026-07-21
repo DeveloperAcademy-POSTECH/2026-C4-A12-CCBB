@@ -131,13 +131,7 @@ struct HomeView: View {
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                                 
-                                // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
-//                                Image(systemName: "figure.walk")
-//                                    .resizable()
-//                                    .scaledToFit()
-//                                    .frame(height: 80)
-//                                    .foregroundColor(.white)
-//                                    .padding(.vertical,15)
+                                // 3D 캐릭터 이미지
                                 Character3DView(modelName: "character_pause")
                                     .frame(height: 120)
                                     .padding(.top, 20)
@@ -167,8 +161,8 @@ struct HomeView: View {
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                                 
-                                // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
-                                Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
+                                // 3D 캐릭터 이미지
+                                Character3DView(modelName: "character_pause")
                                     .frame(height: 120)
                                     .padding(.top, 20)
                                 
