@@ -10,10 +10,12 @@ import SwiftUI
 struct HomeView: View {
     @Binding var user: UserData
     let friend: UserData
+    let checkpoint: Checkpoint
     
     @State private var isProfilePresented = false
     @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
     @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
+    @State private var showRecordView = false
     
     
     private var myTotalDistanceKM: Double {
@@ -36,26 +38,24 @@ struct HomeView: View {
     }
     
     var body: some View {
-        NavigationStack{
+        NavigationStack {
             ZStack{
-                Image("SEOUL") // Assets에 넣은 이미지 이름
-                    .resizable()         // 이미지를 화면 크기에 맞게 조절 가능하도록 설정
-                //   .scaledToFill()      // 비율을 유지하면서 화면에 꽉 차게 덮기
-                    .ignoresSafeArea()   // 위쪽 노치와 아래쪽 홈바 영역까지 무시하고 꽉 채우기
+                Image(checkpoint.bgImageName)
+                    .resizable()
+                    .ignoresSafeArea()
+                
                 VStack (spacing:0) {
-                    
-                    
                     HStack{
                         Text("\(Checkpoint.currentLocation(totalDistanceKM: totalDistanceKM).rawValue)")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .font(.system(size: 35, weight: .semibold))
                             .foregroundColor(.white)
+                        
+                        
                         Spacer()
-                        NavigationLink {
-                            RecordIView(
-                                    myDistance: myTotalDistanceKM,
-                                    friendDistance: friendTotalDistanceKM
-                                )
+                        
+                        Button {
+                            showRecordView = true
                         } label: {
                             Image(systemName: "point.bottomleft.forward.to.point.topright.scurvepath")
                                 .font(.system(size: 20, weight: .semibold))
@@ -211,8 +211,14 @@ struct HomeView: View {
                     // 카운트다운 중이거나 이미 달리는 중일 때는 버튼이 중복으로 눌리지 않게 막아줍니다.
                     //.disabled(viewModel.isCountingDown || viewModel.runningStatus != .ready)
                 }
-                
-            }.overlay {
+            }
+            .navigationDestination(isPresented: $showRecordView) {
+                RecordIView(
+                    myDistance: myTotalDistanceKM,
+                    friendDistance: friendTotalDistanceKM
+                )
+            }
+            .overlay {
                 if isProfilePresented {
                     ProfileEditOverlay(
                         user: $user,
@@ -220,106 +226,54 @@ struct HomeView: View {
                     )
                 }
             }
-            //        .fullScreenCover(isPresented: Binding(
-            //                    get: { viewModel.runningStatus == .start || viewModel.runningStatus == .pause },
-            //                    set: { _ in }
-            //                )) {
-            //                    PhoneRunningView(viewModel: self.viewModel)
-            //                }
-            //
-            //        .fullScreenCover(isPresented: $viewModel.showSummary, onDismiss: {
-            //            // 🚨 [유저 요구사항 반영] X 버튼을 눌러 요약 화면이 최종 'onDismiss' 될 때 비로소 .ready로 리셋!
-            //            // 이렇게 하면 요약 화면이 떠 있는 동안에는 메인 화면이 뒤에서 함부로 초기화되지 않습니다.
-            //            viewModel.runningStatus = .ready
-            //        }) {
-            //            if let data = viewModel.summaryData {
-            //                RunningSummaryView(
-            //                    distanceKM: data.distanceKM,
-            //                    durationSeconds: TimeInterval(viewModel.secondsElapsed),
-            //                    paceString: data.paceString,
-            //                    currentCheckpointName: "서울",
-            //                    bgImageName: "SEOUL"
-            //                )
-            //            }
-            //        }
-            //        .fullScreenCover(isPresented: Binding(
-            //            get: { viewModel.runningStatus != .ready }, // ready가 아니면 무조건 모달 유지!
-            //            set: { isPresented in
-            //                // X 버튼(dismiss)을 눌러 모달이 닫힐 때 비로소 .ready로 초기화
-            //                if !isPresented { viewModel.runningStatus = .ready }
-            //            }
-            //        )) {
-            //            // 🔥 모달창 내부에서 상태에 따라 화면만 교체합니다.
-            //            Group {
-            //                // 종료(.stop) 상태면 요약 화면 렌더링
-            //                if viewModel.runningStatus == .stop {
-            //                    if let data = viewModel.summaryData {
-            //                        RunningSummaryView(
-            //                            distanceKM: data.distanceKM,
-            //                            durationSeconds: TimeInterval(viewModel.secondsElapsed),
-            //                            paceString: data.paceString,
-            //                            currentCheckpointName: "수원",
-            //                            bgImageName: "SUWON"
-            //                        )
-            //                    }
-            //                }
-            //                // 그 외(.start, .pause) 상태면 러닝 측정 화면 렌더링
-            //                else {
-            //                    PhoneRunningView(viewModel: self.viewModel)
-            //                }
-            //            }
-            //            // (선택) 화면이 교체될 때 딱딱하게 바뀌지 않고 스르륵(Crossfade) 바뀌게 하려면 추가
-            //            .animation(.easeInOut, value: viewModel.runningStatus)
-            //        }
-            // 💡 1개의 fullScreenCover로 통합 관리합니다.
-            .fullScreenCover(isPresented: Binding(
-                get: { viewModel.runningStatus != .ready },
-                set: { isPresented in
-                    // X 버튼 등을 통해 모달이 완전히 닫힐 때 ready(대기 상태)로 초기화
-                    if !isPresented { viewModel.runningStatus = .ready }
-                }
-            )) {
-                // 💡 ZStack으로 감싸 컴파일러가 '단일 뷰 구조'로 명확하게 인식하도록 가이드를 줍니다.
-                ZStack {
-                    switch viewModel.runningStatus {
-                    case .start, .pause:
-                        // 🏃‍♂️ 달리는 중이거나 일시정지일 때는 무조건 러닝 실시간 측정 화면
-                        PhoneRunningView(viewModel: self.viewModel)
-                        
-                    case .checkpoint:
-                        // 🏆 체크포인트 달성 상태 진입 시 브릿지 화면 노출
-                        if let checkpointData = viewModel.activeCheckpoint {
-                            CheckpointAchievementView(
-                                checkpoint: checkpointData,
-                                onConfirm: {
-                                    // '계속해서 달리기' 버튼 클릭 시 다시 달리기(.start) 상태로 복귀!
-                                    viewModel.runningStatus = .start
-                                }
-                            )
-                        } else {
-                            EmptyView() // 🛡️ 데이터 nil 방어벽
-                        }
-                        
-                    case .stop:
-                        // 🏁 러닝 종료 및 요약 화면 상태
-                        if let data = viewModel.summaryData {
-                            RunningSummaryView(
-                                distanceKM: data.distanceKM,
-                                durationSeconds: TimeInterval(viewModel.secondsElapsed),
-                                paceString: data.paceString,
-                                checkpoint: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM)
-                            )
-                        } else {
-                            EmptyView()
-                        }
-                        
-                    case .ready:
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { viewModel.runningStatus != .ready },
+            set: { isPresented in
+                // X 버튼 등을 통해 모달이 완전히 닫힐 때 ready(대기 상태)로 초기화
+                if !isPresented { viewModel.runningStatus = .ready }
+            }
+        )) {
+            // ZStack으로 감싸 컴파일러가 '단일 뷰 구조'로 명확하게 인식하도록 가이드를 줍니다.
+            ZStack {
+                switch viewModel.runningStatus {
+                case .start, .pause:
+                    // 달리는 중이거나 일시정지일 때는 무조건 러닝 실시간 측정 화면
+                    PhoneRunningView(viewModel: self.viewModel, checkpoint: Checkpoint.currentLocation(totalDistanceKM: self.totalDistanceKM))
+                    
+                case .checkpoint:
+                    // 체크포인트 달성 상태 진입 시 브릿지 화면 노출
+                    if let checkpointData = viewModel.activeCheckpoint {
+                        CheckpointAchievementView(
+                            checkpoint: checkpointData,
+                            onConfirm: {
+                                // '계속해서 달리기' 버튼 클릭 시 다시 달리기(.start) 상태로 복귀!
+                                viewModel.runningStatus = .start
+                            }
+                        )
+                    } else {
                         EmptyView()
                     }
+                    
+                case .stop:
+                    // 러닝 종료 및 요약 화면 상태
+                    if let data = viewModel.summaryData {
+                        RunningSummaryView(
+                            distanceKM: data.distanceKM,
+                            durationSeconds: TimeInterval(viewModel.secondsElapsed),
+                            paceString: data.paceString,
+                            checkpoint: Checkpoint.currentLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM),
+                            isCheckpointReached: viewModel.activeCheckpoint != nil
+                        )
+                    } else {
+                        EmptyView()
+                    }
+                    
+                case .ready:
+                    EmptyView()
                 }
-                .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
             }
-            
+            .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
         }
     }
 }
@@ -339,10 +293,11 @@ struct HomeView: View {
         id: "preview-friend",
         nickname: "젠",
         inviteCode: "#654321",
-        totalDistanceKM: 13.27,
+        totalDistanceKM: 0,
         liveDistanceKM: 0,
         isRunning: false,
         roomID: "preview-room"
-    ),viewModel: PhoneRunningViewModel()
+    ), checkpoint: .seoul,
+             viewModel: PhoneRunningViewModel()
     )
 }

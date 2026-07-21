@@ -40,7 +40,7 @@ struct RecordIView: View {
     var body: some View {
         ZStack {
             // 배경
-            Image("SEOUL")
+            Image(Checkpoint.currentLocation(totalDistanceKM: myDistance + friendDistance).bgImageName)
                 .ignoresSafeArea()
             Color(hex: 000000)
                 .opacity(0.2)
@@ -66,8 +66,6 @@ struct RecordIView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
-
-
 #Preview {
     RecordIView(myDistance: 30, friendDistance: 80)
 }
