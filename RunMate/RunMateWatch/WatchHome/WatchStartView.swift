@@ -7,7 +7,7 @@ import SwiftUI
 
 struct WatchStartView: View {
     private enum Screen {
-        case start, countdown, running
+        case start, countdown, running, finished
     }
 
     @State private var screen: Screen = .start
@@ -27,8 +27,14 @@ struct WatchStartView: View {
             }
 
             switch screen {
+            case .finished:
+                WatchrecordView(viewModel: viewModel) {
+                    screen = .start
+                }
             case .running:
-                WatchrunningView(viewModel: viewModel)
+                WatchrunningView(viewModel: viewModel) {
+                    screen = .finished
+                }
             case .countdown:
                 WatchCountdownView {
                     screen = .running
@@ -59,6 +65,9 @@ struct WatchStartView: View {
                         )
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("러닝 시작")
+                .accessibilityHint("탭하면 카운트다운 후 러닝이 시작됩니다")
+                .handGestureShortcut(.primaryAction) // 검지+엄지 더블탭 제스처로 이 버튼 실행
             }
         }
     }
