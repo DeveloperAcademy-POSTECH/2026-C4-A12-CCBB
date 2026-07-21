@@ -9,7 +9,9 @@ import SwiftUI
 
 struct PhoneRunningView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
+    @Binding var user: UserData
     let checkpoint: Checkpoint
+    let cloudManager = CloudKitManager()
     
     var body: some View {
         ZStack {
@@ -84,7 +86,7 @@ struct PhoneRunningView: View {
                     
                     // 러닝 종료 버튼
                     Button(action: {
-                        viewModel.stopRunningOnPhone()
+                        viewModel.stopRunningOnPhone(currentUser: $user, cloudManager: cloudManager)
                     }) {
                         Text("러닝 종료")
                             .font(.headline)
@@ -142,5 +144,17 @@ struct CustomProgressBar: View {
 }
 
 #Preview {
-    PhoneRunningView(viewModel: PhoneRunningViewModel(), checkpoint: .sahara)
+    PhoneRunningView(
+            viewModel: PhoneRunningViewModel(),
+            user: .constant(UserData(
+                id: "test_id",
+                nickname: "테스트유저",
+                inviteCode: "#000000",
+                totalDistanceKM: 0.0,
+                liveDistanceKM: 0.0,
+                isRunning: false,
+                roomID: nil
+            )),
+            checkpoint: .sahara
+        )
 }

@@ -5,6 +5,7 @@
 //  Created by 최정원 on 7/13/26.
 //
 
+import SwiftUI
 import Foundation
 import HealthKit
 import Combine
@@ -230,15 +231,29 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     }
     
     // 러닝 종료
-    func stopRunningOnPhone() {
+    func stopRunningOnPhone(currentUser: Binding<UserData>, cloudManager: CloudKitManager) {
+        // 1. 타이머 중단
         timer?.invalidate()
         timer = nil
         
-        // 뷰가 파괴되기 전에 현재까지 누적된 순수 최종 실시간 데이터 스냅샷 저장
+        // 2. 뷰가 파괴되기 전에 현재까지 누적된 순수 최종 실시간 데이터 스냅샷 저장
         DispatchQueue.main.async {
             self.summaryData = self.liveRunningData
         }
         
+        // 3. 이번 러닝에서 측정된 최종 거리 & 기록용 데이터 추출
+        let runDistance = self.liveRunningData.distanceKM
+        let runDuration = self.secondsElapsed
+        let runPace = self.liveRunningData.paceString
+        
+        // 4. 앱 내 로컬 유저 상태 업데이트 (누적 거리 증가 & 실시간 데이터 초기화)
+        DispatchQueue.main.async {
+            currentUser.wrappedValue.totalDistanceKM += runDistance
+            currentUser.wrappedValue.liveDistanceKM = 0.0
+            currentUser.wrappedValue.isRunning = false
+        }
+        
+        // 5. HealthKit 세션 종료
         workoutSession?.end()
         workoutBuilder?.endCollection(withEnd: Date()) { [weak self] success, error in
             guard let self = self else { return }
@@ -246,10 +261,34 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             self.workoutBuilder?.finishWorkout { _, _ in
                 DispatchQueue.main.async {
                     self.fetchRunningHistory()
+                    
+                    // ☁️ 6. CloudKit 데이터 저장 (누적 거리 업데이트 + 개별 러닝 기록 생성)
+                    Task {
+                        do {
+                            // A. 유저 누적 거리 CloudKit 서버 저장
+                            try await cloudManager.updateUserTotalDistance(
+                                userID: currentUser.wrappedValue.id,
+                                newTotalDistance: currentUser.wrappedValue.totalDistanceKM
+                            )
+                            
+                            // B. RecordView에 띄울 개별 러닝 기록(RunRecord) 저장
+                            try await cloudManager.saveRunRecord(
+                                userID: currentUser.wrappedValue.id,
+                                distance: runDistance,
+                                duration: runDuration,
+                                pace: runPace
+                            )
+                            
+                            print(" CloudKit 러닝 기록 및 누적 거리 저장 완료!")
+                        } catch {
+                            print(" CloudKit 저장 실패: \(error)")
+                        }
+                    }
                 }
             }
         }
         
+        // 7. 워크아웃 상태 변경 및 Watch 종료 신호 전송
         DispatchQueue.main.async {
             self.isWorkoutRunning = false
             self.runningStatus = .stop
