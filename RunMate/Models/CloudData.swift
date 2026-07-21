@@ -57,3 +57,12 @@ enum RoomStatus: String, Codable, Sendable {
     case waitingForFriend
     case connected
 }
+
+struct RunRecord: Codable, Identifiable, Sendable {
+    let id: String
+    let userID: String
+    let distance: Double
+    let duration: Int
+    let pace: String
+    let createdAt: Date
+}

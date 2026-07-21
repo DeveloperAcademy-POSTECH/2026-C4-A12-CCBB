@@ -8,39 +8,40 @@
 import SwiftUI
 
 struct RecordIView: View {
+    @State private var records: [RunRecord] = []
+    private let cloudManager = CloudKitManager()
+    
+    let userID: String
     
     let myDistance: Double
     let friendDistance: Double
-
     
     let checkpoints = Checkpoint.allCases
     
     let regions = Checkpoint.allCases.map(\.rawValue)
     let distances = Checkpoint.allCases.map { Int($0.targetDistanceKM) }
     
-    let recordSections: [(title: String, records: [RecordEntry])] = [
-        ("전주", [
-            RecordEntry(day: "2026. 7. 15.", name: "젠", km: 7.12),
-            RecordEntry(day: "2026. 7. 13.", name: "루크", km: 3.58),
-            RecordEntry(day: "2026. 7. 9.", name: "루크", km: 5.46),
-            RecordEntry(day: "2026. 7. 6.", name: "젠", km: 7.12),
-            RecordEntry(day: "2026. 7. 4.", name: "루크", km: 3.58),
-            RecordEntry(day: "2026. 7. 3.", name: "젠", km: 5.46)
-        ]),
-        ("수원", [
-            RecordEntry(day: "2026. 6. 18.", name: "루크", km: 7.12),
-            RecordEntry(day: "2026. 6. 16.", name: "젠", km: 3.58),
-            RecordEntry(day: "2026. 6. 13.", name: "루크", km: 5.46),
-            RecordEntry(day: "2026. 6. 12.", name: "젠", km: 7.12),
-            RecordEntry(day: "2026. 6. 9.", name: "루크", km: 3.58),
-            RecordEntry(day: "2026. 6. 3.", name: "루크", km: 5.46)
-        ])
-    ]
+    private var recordSections: [(title: String, records: [RecordEntry])] {
+            [
+                (
+                    title: "전체 기록",
+                    records: records.map {
+                        RecordEntry(
+                            day: dateFormatter.string(from: $0.createdAt),
+                            name: "나",
+                            km: $0.distance
+                        )
+                    }
+                )
+            ]
+        }
     
     var body: some View {
         ZStack {
             // 배경
             Image(Checkpoint.currentLocation(totalDistanceKM: myDistance + friendDistance).bgImageName)
+                .resizable()
+                .scaledToFill()
                 .ignoresSafeArea()
             Color(hex: 000000)
                 .opacity(0.2)
@@ -64,8 +65,25 @@ struct RecordIView: View {
         .navigationTitle("기록")
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .task {
+            do {
+                records = try await cloudManager.fetchRunRecords(userID: userID)
+            } catch {
+                print(error)
+            }
+        }
     }
+    
+    private var dateFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy. M. d."
+        return formatter
+    }
+    
 }
+
+
+
 #Preview {
-    RecordIView(myDistance: 30, friendDistance: 80)
+    RecordIView(userID: "preview-user", myDistance: 50, friendDistance: 20)
 }

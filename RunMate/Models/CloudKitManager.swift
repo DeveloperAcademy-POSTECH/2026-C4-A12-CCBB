@@ -254,6 +254,49 @@ final class CloudKitManager {
         try await database.save(record)
     }
     
+    
+    func fetchRunRecords(userID: String) async throws -> [RunRecord] {
+        let predicate = NSPredicate(
+            format: "%K == %@",
+            "userID",
+            userID
+        )
+
+        let query = CKQuery(
+            recordType: "RunRecord",
+            predicate: predicate
+        )
+
+        query.sortDescriptors = [
+            NSSortDescriptor(key: "createdAt", ascending: false)
+        ]
+
+        let (results, _) = try await database.records(
+            matching: query
+        )
+
+        return try results.compactMap { _, result in
+            let record = try result.get()
+
+            guard
+                let distance = record["distanceKM"] as? Double,
+                let duration = record["durationSeconds"] as? Int,
+                let pace = record["pace"] as? String,
+                let createdAt = record["createdAt"] as? Date
+            else {
+                return nil
+            }
+
+            return RunRecord(
+                id: record.recordID.recordName,
+                userID: userID,
+                distance: distance,
+                duration: duration,
+                pace: pace,
+                createdAt: createdAt
+            )
+        }
+    }
 }
 
 enum CloudKitError: Error {

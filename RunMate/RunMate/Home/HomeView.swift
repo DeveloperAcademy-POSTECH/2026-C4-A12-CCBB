@@ -208,6 +208,7 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showRecordView) {
                 RecordIView(
+                    userID: user.id,
                     myDistance: myTotalDistanceKM,
                     friendDistance: friendTotalDistanceKM
                 )
