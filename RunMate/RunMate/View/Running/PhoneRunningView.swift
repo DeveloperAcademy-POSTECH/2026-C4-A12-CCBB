@@ -57,10 +57,18 @@ struct PhoneRunningView: View {
                 
                 // 캐릭터
                 // 추후 상황마다 분기 처리 필요!
-                Image("character_mockup")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 180)
+//                HStack(spacing: -120) {
+//                    Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
+//                        .frame(height: 220)
+//                        .padding(.top, 20)
+//                    
+//                    Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
+//                        .frame(height: 125)
+//                        .padding(.top, 20)
+//                }
+                
+                Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
+                    .frame(height: 220)
                     .padding(.top, 20)
                 
                 Spacer()
