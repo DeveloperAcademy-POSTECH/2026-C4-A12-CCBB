@@ -102,6 +102,21 @@ class WatchRunningViewModel: NSObject, ObservableObject {
         }
     }
 
+    private func updatePace(distanceKM: Double) { // 평균 페이스 계산 (분/km)
+        guard secondsElapsed > 0, distanceKM > 0 else { return }
+
+        let totalMinutes = Double(secondsElapsed) / 60.0
+        let paceValue = totalMinutes / distanceKM
+        let paceMins = Int(paceValue)
+        let paceSecs = Int((paceValue - Double(paceMins)) * 60.0)
+
+        guard paceMins < 60 else { return } // 멈춰있었을 때 등 비현실적인 페이스 방지
+
+        DispatchQueue.main.async {
+            self.liveRunningData.paceString = String(format: "%d'%02d\"", paceMins, paceSecs)
+        }
+    }
+
     private func sendToPhone() { // 휴대폰으로 전달
         guard WCSession.default.activationState == .activated else { return }
         let message: [String: Any] = [
@@ -120,9 +135,11 @@ extension WatchRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
            collectedTypes.contains(distanceType),// 들어온 데이터에 거리 포함 확인
            let statistics = workoutBuilder.statistics(for: distanceType) { //거리 누적값 가져옴
             let meters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0 // 운동 누적치
+            let distanceKM = meters / 1000.0
             DispatchQueue.main.async {
-                self.liveRunningData.distanceKM = meters / 1000.0
+                self.liveRunningData.distanceKM = distanceKM
             }
+            self.updatePace(distanceKM: distanceKM) // 거리 갱신될 때마다 평균 페이스도 다시 계산
         }
 
         if let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate), //심박수
