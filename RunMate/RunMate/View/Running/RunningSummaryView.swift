@@ -16,6 +16,7 @@ struct RunningSummaryView: View {
     let paceString: String
     
     let checkpoint: Checkpoint
+    let isCheckpointReached: Bool
 
     var body: some View {
         ZStack {
@@ -55,24 +56,27 @@ struct RunningSummaryView: View {
                 Spacer()
                 
                 VStack(spacing: 0) {
-                    // 말풍선
-                    VStack(spacing: 0) {
-                        Text("드디어 \(checkpoint.id.을를) 돌파했네요!")
-                            .font(.callout).bold()
-                            .foregroundColor(.black)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 14)
-                            .background(Color.white)
-                            .cornerRadius(24)
-                        
-                        // 말풍선 아래 작은 꼬리 모양 연출
-                        Image(systemName: "arrowtriangle.down.fill")
-                            .resizable()
-                            .frame(width: 24, height: 12)
-                            .foregroundColor(.white)
-                            .offset(x: 40, y: -1)
+                    
+                    if isCheckpointReached {
+                        // 말풍선
+                        VStack(spacing: 0) {
+                            Text("드디어 \(checkpoint.id.을를) 돌파했네요!")
+                                .font(.callout).bold()
+                                .foregroundColor(.black)
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 14)
+                                .background(Color.white)
+                                .cornerRadius(24)
+                            
+                            // 말풍선 아래 작은 꼬리 모양 연출
+                            Image(systemName: "arrowtriangle.down.fill")
+                                .resizable()
+                                .frame(width: 24, height: 12)
+                                .foregroundColor(.white)
+                                .offset(x: 40, y: -1)
+                        }
+                        .padding(.bottom, 16)
                     }
-                    .padding(.bottom, 16)
                     
                     // 캐릭터
                     Image("character_mockup_handshake")
@@ -136,6 +140,7 @@ struct RunningSummaryView: View {
         distanceKM: 13.46,
         durationSeconds: 2523,
         paceString: "07’59”",
-        checkpoint: .sahara
+        checkpoint: .sahara,
+        isCheckpointReached: true
     )
 }
