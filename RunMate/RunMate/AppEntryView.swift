@@ -16,7 +16,7 @@ struct AppEntryView: View {
     @State private var friend: UserData?
     
     // 💡 1. 3초마다 작동하는 타이머 (폴링용)
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
     
     private let cloudManager = CloudKitManager()
     
@@ -56,13 +56,13 @@ struct AppEntryView: View {
             checkIfInvited()
         }
         .onChange(of: user?.roomID) { oldValue, newValue in
-                    // roomID가 새로 생겼는데, 아직 친구 정보가 없다면?
-                    if newValue != nil && friend == nil {
-                        Task {
-                            await loadData() // 친구 정보를 포함해서 전체 데이터를 싹 다 다시 불러옴!
-                        }
-                    }
+            // roomID가 새로 생겼는데, 아직 친구 정보가 없다면?
+            if newValue != nil && friend == nil {
+                Task {
+                    await loadData() // 친구 정보를 포함해서 전체 데이터를 싹 다 다시 불러옴!
                 }
+            }
+        }
     }
     
     // MARK: - Methods
@@ -74,47 +74,47 @@ struct AppEntryView: View {
             friend = nil
             return
         }
-
-//        user = nil
-//        friend = nil
-//        errorMessage = nil
-
+        
+        //        user = nil
+        //        friend = nil
+        //        errorMessage = nil
+        
         do {
             let loadedUser = try await cloudManager.fetchUser(
                 userID: currentUserID
             )
-
+            
             let loadedFriend: UserData?
-
+            
             if let roomID = loadedUser.roomID {
                 let room = try await cloudManager.fetchRoom(roomID: roomID)
-
+                
                 let friendID: String
-
+                
                 if room.hostUserID == loadedUser.id {
                     guard let id = room.friendUserID else {
                         throw CloudKitError.invalidRoomRecord
                     }
                     friendID = id
-
+                    
                 } else if room.friendUserID == loadedUser.id {
                     friendID = room.hostUserID
-
+                    
                 } else {
                     throw CloudKitError.invalidRoomRecord
                 }
-
+                
                 loadedFriend = try await cloudManager.fetchUser(
                     userID: friendID
                 )
-
+                
             } else {
                 loadedFriend = nil
             }
-
+            
             user = loadedUser
             friend = loadedFriend
-
+            
         } catch {
             errorMessage = "유저 정보를 불러오지 못했어요."
             print(error)

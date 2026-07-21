@@ -8,15 +8,17 @@
 import SwiftUI
 
 struct RecordIView: View {
-    let regions = ["서울", "수원", "전주", "여수", "부산", "도쿄", "알마티", "파리"]
-    let distances = [0, 30, 190, 330, 490, 1310, 8500, 9700]
+    
+    let myDistance: Double
+    let friendDistance: Double
 
+    
+    let checkpoints = Checkpoint.allCases
+    
+    let regions = Checkpoint.allCases.map(\.rawValue)
+    let distances = Checkpoint.allCases.map { Int($0.targetDistanceKM) }
+    
     let recordSections: [(title: String, records: [RecordEntry])] = [
-        ("여수", [
-            RecordEntry(day: "금요일", name: "젠", km: 7.12),
-            RecordEntry(day: "수요일", name: "루크", km: 3.58),
-            RecordEntry(day: "월요일", name: "루크", km: 5.46)
-        ]),
         ("전주", [
             RecordEntry(day: "2026. 7. 15.", name: "젠", km: 7.12),
             RecordEntry(day: "2026. 7. 13.", name: "루크", km: 3.58),
@@ -34,7 +36,7 @@ struct RecordIView: View {
             RecordEntry(day: "2026. 6. 3.", name: "루크", km: 5.46)
         ])
     ]
-
+    
     var body: some View {
         ZStack {
             // 배경
@@ -43,57 +45,29 @@ struct RecordIView: View {
             Color(hex: 000000)
                 .opacity(0.2)
                 .ignoresSafeArea()
-
+            
             ScrollView {
-                VStack(spacing: 0) {
-                    ZStack(alignment: .top) {
-                        HStack {
-                            // 뒤로가기 버튼
-                            Button(action: {
-                            }) {
-                                Image(systemName: "chevron.backward")
-                                    .foregroundStyle(Color(hex: 0x000000))
-                                    .frame(width: 44, height: 44)
-                                    .background(
-                                        Circle()
-                                            .fill(Color(hex: 0xFFFFFF))
-                                            .opacity(0.65)
-                                            .glassEffect()
-                                    )
-                            }
-
-                            Spacer()
-                        }
-                        .padding(.top, 66)
-
-                        VStack {
-                            Text("기록")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundColor(.white)
-
-                            RegionMenuView(regions: regions, distances: distances, myDistance: 20, friendDistance: 15)
-                                .padding(.top, 202)
-                        }
-                        .padding(.top, 79)
+                VStack(spacing: 20) {
+                    
+                    Image("character_mockup_handshake")
+                    
+                    RegionMenuView(regions: regions, distances: distances, myDistance: myDistance, friendDistance: friendDistance)
+                    ForEach(recordSections, id: \.title) { section in
+                        RecordCardView(title: section.title, records: section.records)
                     }
-                    .padding(.horizontal, 25)
-
-                    VStack(spacing: 20) {
-                        ForEach(recordSections, id: \.title) { section in
-                            RecordCardView(title: section.title, records: section.records)
-                        }
-                    }
-                    .padding(.horizontal, 25)
-                    .padding(.top, 24)
-                    .padding(.bottom, 40)
                 }
+                .padding(.top,80)
+                .padding(.bottom, 40)
+                .padding(.horizontal, 25)
             }
         }
-
+        .navigationTitle("기록")
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
 
 
-    #Preview {
-        RecordIView()
-    }
+#Preview {
+    RecordIView(myDistance: 30, friendDistance: 80)
+}
