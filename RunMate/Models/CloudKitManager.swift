@@ -229,6 +229,31 @@ final class CloudKitManager {
         )
     }
     
+
+    // 유저의 누적 거리를 CloudKit에 업데이트
+    func updateUserTotalDistance(userID: String, newTotalDistance: Double) async throws {
+        let recordID = CKRecord.ID(recordName: userID)
+        let record = try await database.record(for: recordID)
+        
+        record["totalDistanceKM"] = newTotalDistance
+        record["isRunning"] = false
+        record["liveDistanceKM"] = 0.0
+        
+        try await database.save(record)
+    }
+
+    // 개별 러닝 기록(RecordView 표시용)을 CloudKit에 저장
+    func saveRunRecord(userID: String, distance: Double, duration: Int, pace: String) async throws {
+        let record = CKRecord(recordType: "RunRecord")
+        record["userID"] = userID
+        record["distanceKM"] = distance
+        record["durationSeconds"] = duration
+        record["pace"] = pace
+        record["createdAt"] = Date()
+        
+        try await database.save(record)
+    }
+    
 }
 
 enum CloudKitError: Error {

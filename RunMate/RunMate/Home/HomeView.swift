@@ -238,7 +238,7 @@ struct HomeView: View {
                 switch viewModel.runningStatus {
                 case .start, .pause:
                     // 달리는 중이거나 일시정지일 때는 무조건 러닝 실시간 측정 화면
-                    PhoneRunningView(viewModel: self.viewModel, checkpoint: Checkpoint.currentLocation(totalDistanceKM: self.totalDistanceKM))
+                    PhoneRunningView(viewModel: self.viewModel, user: $user, checkpoint: Checkpoint.currentLocation(totalDistanceKM: self.totalDistanceKM))
                     
                 case .checkpoint:
                     // 체크포인트 달성 상태 진입 시 브릿지 화면 노출
