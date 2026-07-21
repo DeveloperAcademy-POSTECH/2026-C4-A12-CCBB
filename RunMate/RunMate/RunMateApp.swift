@@ -11,8 +11,8 @@ import SwiftUI
 struct RunMateApp: App {
     var body: some Scene {
         WindowGroup {
-            //AppEntryView()
-            HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 0.0, friendTotalDistanceKM: 0.0)
+            AppEntryView()
+          //  HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 0.0, friendTotalDistanceKM: 0.0)
         }
     }
 }
