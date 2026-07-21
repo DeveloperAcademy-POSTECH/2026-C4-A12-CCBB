@@ -127,18 +127,21 @@ struct HomeView: View {
                     HStack(alignment: .center, spacing: 22){
                         Button(action: {isProfilePresented = true
                         }) {
-                            VStack(spacing: 12) {
+                            VStack(spacing: 0) {
                                 Text(user.nickname)
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                                 
                                 // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
-                                Image(systemName: "figure.walk")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(height: 80)
-                                    .foregroundColor(.white)
-                                    .padding(.vertical,15)
+//                                Image(systemName: "figure.walk")
+//                                    .resizable()
+//                                    .scaledToFit()
+//                                    .frame(height: 80)
+//                                    .foregroundColor(.white)
+//                                    .padding(.vertical,15)
+                                Character3DView(modelName: "character_pause")
+                                    .frame(height: 120)
+                                    .padding(.top, 20)
                                 
                                 Text("\(myTotalDistanceKM, specifier: "%.2f")km")
                                     .font(.system(size: 16, weight: .bold))
@@ -160,18 +163,15 @@ struct HomeView: View {
                         
                         Button(action: {
                         }) {
-                            VStack(spacing: 12) {
+                            VStack(spacing: 0) {
                                 Text(friend.nickname)
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                                 
                                 // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
-                                Image(systemName: "figure.walk")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(height: 80)
-                                    .foregroundColor(.white)
-                                    .padding(.vertical,15)
+                                Character3DView(modelName: "character_pause") // 달리는 애로 수정 필요!
+                                    .frame(height: 120)
+                                    .padding(.top, 20)
                                 
                                 Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
                                     .font(.system(size: 16, weight: .bold))

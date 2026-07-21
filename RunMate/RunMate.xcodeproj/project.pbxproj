@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		29486BD33004C946005D73AB /* RunMateWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 29486BC93004C944005D73AB /* RunMateWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		908A5DCA300F5C3100D51E10 /* character_pause.usdc in Resources */ = {isa = PBXBuildFile; fileRef = 908A5DC9300F5C3100D51E10 /* character_pause.usdc */; };
+		908A5DCB300F5C3100D51E10 /* character_pause.usdc in Resources */ = {isa = PBXBuildFile; fileRef = 908A5DC9300F5C3100D51E10 /* character_pause.usdc */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +39,7 @@
 /* Begin PBXFileReference section */
 		29486BA43004C4ED005D73AB /* RunMate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RunMate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		29486BC93004C944005D73AB /* RunMateWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RunMateWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		908A5DC9300F5C3100D51E10 /* character_pause.usdc */ = {isa = PBXFileReference; lastKnownFileType = file; path = character_pause.usdc; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -108,6 +111,7 @@
 				29486BA63004C4ED005D73AB /* RunMate */,
 				29486BCA3004C945005D73AB /* RunMateWatch */,
 				29486BA53004C4ED005D73AB /* Products */,
+				908A5DC9300F5C3100D51E10 /* character_pause.usdc */,
 			);
 			sourceTree = "<group>";
 		};
@@ -220,6 +224,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				908A5DCB300F5C3100D51E10 /* character_pause.usdc in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -227,6 +232,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				908A5DCA300F5C3100D51E10 /* character_pause.usdc in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -403,7 +409,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jeongbinlee.RunMate;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jeongwon.RunMate;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -440,7 +446,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jeongbinlee.RunMate;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jeongwon.RunMate;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
