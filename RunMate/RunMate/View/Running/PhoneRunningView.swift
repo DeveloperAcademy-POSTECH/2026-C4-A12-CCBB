@@ -57,9 +57,9 @@ struct PhoneRunningView: View {
                 
                 // 캐릭터
                 Character3DView(
-                    modelName: "character_running",
+                    modelName: "character_running_3",
                     yAngle: 30.0,
-                    partColors: ["Cap" : .red, "Character": .white]
+                    partColors: ["Cap_modeling" : .blue, "Character": .white]
                 )
                 .frame(height: 400)
                 .padding(.top, 16)
