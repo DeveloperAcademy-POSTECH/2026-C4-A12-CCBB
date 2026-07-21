@@ -15,13 +15,13 @@ struct CircleXPreferenceKey: PreferenceKey {
 struct RegionMenuView: View {
     let regions: [String]
     let distances: [Int]
-    let myDistance: Int
-    let friendDistance: Int
+    let myDistance: Double
+    let friendDistance: Double
 
     @State private var circleXPositions: [Int: CGFloat] = [:]
 
     // 내 거리 + 친구 거리를 합친 총 이동 거리
-    private var totalDistance: Int {
+    private var totalDistance: Double {
         myDistance + friendDistance
     }
 
@@ -49,7 +49,7 @@ struct RegionMenuView: View {
                                 .foregroundColor(.white)
 
                             Circle()
-                                .fill(km <= totalDistance ? Color(hex: 0xB4E55A) : Color(hex: 0xFFFFFF))
+                                .fill(Double(km) <= totalDistance ? Color(hex: 0xB4E55A) : Color(hex: 0xFFFFFF))
                                 .frame(width: 14, height: 14)
                                 .background(
                                     // 원의 위치를 알려줌
@@ -100,8 +100,8 @@ struct RegionMenuView: View {
         RegionMenuView(
             regions: ["서울", "수원", "전주", "여수", "부산", "도쿄", "알마티", "파리"],
             distances: [0, 30, 190, 330, 490, 1310, 8500, 9700],
-            myDistance: 20,
-            friendDistance: 10
+            myDistance: 200,
+            friendDistance: 100
         )
     }
 }

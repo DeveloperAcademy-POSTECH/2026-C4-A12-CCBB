@@ -37,8 +37,6 @@ struct HomeView: View {
         Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM - totalDistanceKM
     }
     
-    
-    
     var body: some View {
         NavigationStack {
             ZStack{
@@ -52,6 +50,7 @@ struct HomeView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .font(.system(size: 35, weight: .semibold))
                             .foregroundColor(.white)
+                        
                         
                         Spacer()
                         
@@ -212,10 +211,12 @@ struct HomeView: View {
                     // 카운트다운 중이거나 이미 달리는 중일 때는 버튼이 중복으로 눌리지 않게 막아줍니다.
                     //.disabled(viewModel.isCountingDown || viewModel.runningStatus != .ready)
                 }
-                
             }
             .navigationDestination(isPresented: $showRecordView) {
-                RecordView(checkpoint: checkpoint)
+                RecordIView(
+                    myDistance: myTotalDistanceKM,
+                    friendDistance: friendTotalDistanceKM
+                )
             }
             .overlay {
                 if isProfilePresented {
@@ -274,7 +275,6 @@ struct HomeView: View {
             }
             .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
         }
-        
     }
 }
 
@@ -284,7 +284,7 @@ struct HomeView: View {
             id: "preview-user",
             nickname: "루크",
             inviteCode: "#123456",
-            totalDistanceKM: 0,
+            totalDistanceKM: 50,
             liveDistanceKM: 0,
             isRunning: false,
             roomID: nil
