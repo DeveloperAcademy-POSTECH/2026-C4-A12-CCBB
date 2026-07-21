@@ -12,7 +12,26 @@ struct RunMateApp: App {
     var body: some Scene {
         WindowGroup {
             //AppEntryView()
-            HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 0.0, friendTotalDistanceKM: 0.0)
+            HomeView(user: .constant(
+                UserData(
+                    id: "preview-user",
+                    nickname: "루크",
+                    inviteCode: "#123456",
+                    totalDistanceKM: 0,
+                    liveDistanceKM: 0,
+                    isRunning: false,
+                    roomID: nil
+                )
+            ), friend: UserData(
+                id: "preview-friend",
+                nickname: "젠",
+                inviteCode: "#654321",
+                totalDistanceKM: 13.27,
+                liveDistanceKM: 0,
+                isRunning: false,
+                roomID: "preview-room"
+            ),viewModel: PhoneRunningViewModel()
+            )
         }
     }
 }
