@@ -8,12 +8,12 @@
 import SwiftUI
 import CloudKit
 
-// 💡 1. 뷰들이 들을 수 있는 방송국 주파수(이름) 설정
+//뷰들이 들을 수 있는 방송국 주파수(이름) 설정
 extension Notification.Name {
     static let userDataUpdated = Notification.Name("userDataUpdated")
 }
 
-// 💡 2. 알림을 수신하는 델리게이트
+//알림을 수신하는 델리게이트
 class AppDelegate: NSObject, UIApplicationDelegate {
     
     // 앱 켜질 때 푸시 권한 셋업
@@ -22,7 +22,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
     
-    // 💡 3. 클라우드킷에서 조용한 푸시(Silent Push)가 오면 실행되는 핵심 부분!
+    //클라우드킷에서 조용한 푸시(Silent Push)가 오면 실행
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         
         if let notification = CKNotification(fromRemoteNotificationDictionary: userInfo),

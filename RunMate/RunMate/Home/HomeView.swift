@@ -13,10 +13,11 @@ struct HomeView: View {
     let checkpoint: Checkpoint
     
     @State private var isProfilePresented = false
-    @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
+    @StateObject var viewModel = PhoneRunningViewModel() // 기존 뷰모델
     @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
     @State private var showRecordView = false
     @State private var showDeleteFriendAlert = false
+    @State private var isGlowing = false
     private let cloudManager = CloudKitManager()
     
     private var myTotalDistanceKM: Double {
@@ -39,12 +40,12 @@ struct HomeView: View {
     }
     
     private func deleteFriend() async {
-
+        
         guard let roomID = user.roomID else { return }
-
+        
         do {
             try await cloudManager.deleteRoom(roomID: roomID)
-
+            
             user.roomID = nil
         } catch {
             print(error)
@@ -195,11 +196,19 @@ struct HomeView: View {
                             .cornerRadius(16)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                                    .stroke(friend.isRunning ? Color(hex: 0xC9FF3F) : Color.white.opacity(0.2),
+                                            lineWidth: friend.isRunning ? 3 : 1)
                             )
+                            // 💡 2. 달리고 있을 때만 형광색 그림자(Glow) 효과 부여
+                            .shadow(color: friend.isRunning ? Color(hex: 0xC9FF3F).opacity(isGlowing ? 0.8 : 0.2) : .clear,
+                                    radius: friend.isRunning ? 15 : 0)
                         }
                         .buttonStyle(PlainButtonStyle())
-                        
+                        .onAppear {
+                            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                                isGlowing = true
+                            }
+                        }
                         
                     }
                     .padding(20)
@@ -207,6 +216,18 @@ struct HomeView: View {
                     Spacer()
                     
                     Button(action: {
+                        user.isRunning = true
+                        
+                        // 💡 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
+                        Task {
+                            do {
+                                try await cloudManager.saveUser(user)
+                                print("☁️ [상태 변경] 러닝 시작! 서버에 isRunning = true 저장 완료")
+                            } catch {
+                                print("☁️ [상태 변경 에러]: \(error)")
+                            }
+                        }
+                        
                         withAnimation(.easeInOut) {
                             viewModel.startCountdownPhase()
                         }
