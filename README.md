@@ -1,7 +1,6 @@
 # 2026-C4-A12-CCBB
 
-# :iphone: [PacePort]
-[Logo/Cover Image]
+# :iphone: PacePort
 <img width="256" height="256" alt="AppIcon" src="https://github.com/user-attachments/assets/84893aed-44a8-4d41-9110-832ce268626d" />
 
 
