@@ -16,7 +16,8 @@ struct HomeView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
     @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
     @State private var showRecordView = false
-    
+    @State private var showDeleteFriendAlert = false
+    private let cloudManager = CloudKitManager()
     
     private var myTotalDistanceKM: Double {
         user.totalDistanceKM
@@ -35,6 +36,19 @@ struct HomeView: View {
     
     var nextLocationDistance: Double{
         Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM - totalDistanceKM
+    }
+    
+    private func deleteFriend() async {
+
+        guard let roomID = user.roomID else { return }
+
+        do {
+            try await cloudManager.deleteRoom(roomID: roomID)
+
+            user.roomID = nil
+        } catch {
+            print(error)
+        }
     }
     
     var body: some View {
@@ -154,7 +168,7 @@ struct HomeView: View {
                         }
                         .buttonStyle(PlainButtonStyle())
                         
-                        Button(action: {
+                        Button(action: {showDeleteFriendAlert = true
                         }) {
                             VStack(spacing: 0) {
                                 Text(friend.nickname)
@@ -269,6 +283,18 @@ struct HomeView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
+        }
+        .overlay {
+            if showDeleteFriendAlert {
+                DeleteFriendOverlay(
+                    isPresented: $showDeleteFriendAlert,
+                    onDelete: {
+                        Task {
+                            await deleteFriend()
+                        }
+                    }
+                )
+            }
         }
     }
 }
