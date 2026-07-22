@@ -10,6 +10,7 @@ import SwiftUI
 struct PhoneRunningView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
     @Binding var user: UserData
+    let friend: UserData
     let checkpoint: Checkpoint
     let cloudManager = CloudKitManager()
     
@@ -56,31 +57,36 @@ struct PhoneRunningView: View {
                 }
                 
                 
-        
                 // 캐릭터
-                HStack(spacing: -50) {
+                // 나는 뛰고 친구는 안 뛰면 한 마리만
+                // 둘 다 뛰면 hstack으로
+                if user.isRunning && friend.isRunning {
+                    HStack(spacing: -80) {
+                        Character3DView(
+                            modelName: "character_running_light",
+                            yAngle: 30.0,
+                        )
+                        .frame(height: 350)
+                        .padding(.top, 16)
+                        .padding(.leading, 30)
+                        
+                        Character3DView(
+                            modelName: "character_running_light",
+                            yAngle: 30.0,
+                            partColors: [
+                                "Cap_modeling" : .blue,
+                            ]
+                        )
+                        .frame(height: 200)
+                        .padding(.top, 40)
+                        .padding(.trailing, -16)
+                    }
+                } else if user.isRunning || friend.isRunning {
                     Character3DView(
-                        modelName: "character_running_5",
+                        modelName: "character_running_light",
                         yAngle: 30.0,
-                        partColors: [
-                            "Cap_modeling" : .yellow,
-                            "Character": .white,
-                            "Eyes": .black
-                        ]
                     )
                     .frame(height: 350)
-                    .padding(.top, 16)
-                    
-                    Character3DView(
-                        modelName: "character_running_5",
-                        yAngle: 30.0,
-                        partColors: [
-                            "Cap_modeling" : .blue,
-                            "Character": .white,
-                            "Eyes": .black
-                        ]
-                    )
-                    .frame(height: 250)
                     .padding(.top, 16)
                 }
     
@@ -174,9 +180,17 @@ struct CustomProgressBar: View {
                 inviteCode: "#000000",
                 totalDistanceKM: 0.0,
                 liveDistanceKM: 0.0,
-                isRunning: false,
+                isRunning: true,
                 roomID: nil
-            )),
+            )), friend: UserData(
+                id: "preview-friend",
+                nickname: "젠",
+                inviteCode: "#654321",
+                totalDistanceKM: 0,
+                liveDistanceKM: 0,
+                isRunning: true,
+                roomID: "preview-room"
+            ),
             checkpoint: .seoul
         )
 }
