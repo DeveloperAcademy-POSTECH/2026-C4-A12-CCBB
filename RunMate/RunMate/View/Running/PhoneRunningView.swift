@@ -6,6 +6,7 @@
 
 
 import SwiftUI
+import Combine
 
 struct PhoneRunningView: View {
     @ObservedObject var viewModel: PhoneRunningViewModel
@@ -13,6 +14,7 @@ struct PhoneRunningView: View {
     let friend: UserData
     let checkpoint: Checkpoint
     let cloudManager = CloudKitManager()
+    
     
     var body: some View {
         ZStack {
@@ -89,7 +91,7 @@ struct PhoneRunningView: View {
                     .frame(height: 350)
                     .padding(.top, 16)
                 }
-    
+                
                 
                 Spacer()
                 
@@ -114,6 +116,17 @@ struct PhoneRunningView: View {
                     
                     // 러닝 종료 버튼
                     Button(action: {
+                        user.totalDistanceKM += viewModel.liveRunningData.distanceKM
+                        
+                        // 실시간 변수 초기화 및 달리기 상태 종료
+                        user.liveDistanceKM = 0.0
+                        user.isRunning = false
+                        
+                        // 확실하게 최종 상태를 서버에 저장
+                        Task {
+                            try? await cloudManager.saveUser(user)
+                        }
+                        
                         viewModel.stopRunningOnPhone(currentUser: $user, cloudManager: cloudManager)
                     }) {
                         Text("러닝 종료")
@@ -130,67 +143,68 @@ struct PhoneRunningView: View {
             }
             
             CountdownOverlayView(viewModel: viewModel, checkpoint: checkpoint)
-            .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
-            .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
+                .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
+                .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
         }
         .animation(.easeInOut(duration: 0.3), value: viewModel.isCountingDown)
         .onAppear {
+            print("✅ PhoneRunningView appeared")
             viewModel.startCountdownTimer()
         }
     }
-}
-
-// 프로그레스 바 - 실시간 계산
-struct CustomProgressBar: View {
-    var currentValue: Double
-    var targetValue: Double
     
-    // 목표 대비 현재 진행 비율 계산
-    private var progressRatio: CGFloat {
-        guard targetValue > 0 else { return 0 }
-        return CGFloat(min(currentValue / targetValue, 1.0))
-    }
-    
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                // 백그라운드 레일 (반투명 회색 바탕)
-                Capsule()
-                    .fill(Color.white.opacity(0.2))
-                    .frame(height: 6)
-                
-                // 게이지 바
-                Capsule()
-                    .fill(Color.white)
-                    .frame(width: geometry.size.width * progressRatio, height: 6)
-                    // 값이 바뀔 때 스무스하게 
-                    .animation(.linear(duration: 0.5), value: currentValue)
-            }
+    // 프로그레스 바 - 실시간 계산
+    struct CustomProgressBar: View {
+        var currentValue: Double
+        var targetValue: Double
+        
+        // 목표 대비 현재 진행 비율 계산
+        private var progressRatio: CGFloat {
+            guard targetValue > 0 else { return 0 }
+            return CGFloat(min(currentValue / targetValue, 1.0))
         }
-        .frame(height: 6) // GeometryReader 컴포넌트 높이 고정
+        
+        var body: some View {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    // 백그라운드 레일 (반투명 회색 바탕)
+                    Capsule()
+                        .fill(Color.white.opacity(0.2))
+                        .frame(height: 6)
+                    
+                    // 게이지 바
+                    Capsule()
+                        .fill(Color.white)
+                        .frame(width: geometry.size.width * progressRatio, height: 6)
+                    // 값이 바뀔 때 스무스하게
+                        .animation(.linear(duration: 0.5), value: currentValue)
+                }
+            }
+            .frame(height: 6) // GeometryReader 컴포넌트 높이 고정
+        }
     }
 }
 
 #Preview {
     PhoneRunningView(
-            viewModel: PhoneRunningViewModel(),
-            user: .constant(UserData(
-                id: "test_id",
-                nickname: "테스트유저",
-                inviteCode: "#000000",
-                totalDistanceKM: 0.0,
-                liveDistanceKM: 0.0,
-                isRunning: true,
-                roomID: nil
-            )), friend: UserData(
-                id: "preview-friend",
-                nickname: "젠",
-                inviteCode: "#654321",
-                totalDistanceKM: 0,
-                liveDistanceKM: 0,
-                isRunning: true,
-                roomID: "preview-room"
-            ),
-            checkpoint: .seoul
-        )
+        viewModel: PhoneRunningViewModel(),
+        user: .constant(UserData(
+            id: "test_id",
+            nickname: "테스트유저",
+            inviteCode: "#000000",
+            totalDistanceKM: 0.0,
+            liveDistanceKM: 0.0,
+            isRunning: true,
+            roomID: nil
+        )), friend: UserData(
+            id: "preview-friend",
+            nickname: "젠",
+            inviteCode: "#654321",
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: true,
+            roomID: "preview-room"
+        ),
+        checkpoint: .seoul
+    )
 }
