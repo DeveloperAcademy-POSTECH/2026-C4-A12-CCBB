@@ -9,10 +9,11 @@ import SwiftUI
 
 @main
 struct RunMateApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    
     var body: some Scene {
         WindowGroup {
-            //AppEntryView()
-            HomeView(viewModel: PhoneRunningViewModel(), myTotalDistanceKM: 0.0, friendTotalDistanceKM: 0.0)
+            AppEntryView()
         }
     }
 }

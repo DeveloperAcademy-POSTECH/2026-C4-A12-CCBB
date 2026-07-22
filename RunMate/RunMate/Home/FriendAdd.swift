@@ -21,7 +21,7 @@ struct FriendAddOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.5)
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 20) {
@@ -66,12 +66,10 @@ struct FriendAddOverlay: View {
                         isPresented = false
                     }) {
                         Text("취소")
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .foregroundStyle(.white)
-                            .background(
-                                Capsule().stroke(.white.opacity(0.18), lineWidth: 1)
-                            )
+                            .frame(maxWidth: .infinity, minHeight: 46) // 💡 프레임을 버튼 라벨 안으로 이동!
                     }
+                    .background(.gray.opacity(0.7), in: Capsule())
+                    .foregroundStyle(.white)
                     Button {
                         Task {
                             isSaving = true
@@ -103,7 +101,7 @@ struct FriendAddOverlay: View {
                         }
                     } label: {
                         Text("등록")
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .frame(maxWidth: .infinity, minHeight: 46)
                             .foregroundStyle(.black)
                             .background(.white, in: Capsule())
                     }
@@ -112,7 +110,7 @@ struct FriendAddOverlay: View {
                 }
             }
             .padding(28)
-            .background(Color(hex: 0x1D1D1D), in: RoundedRectangle(cornerRadius: 24))
+            .background(Color(hex: 0x2F2F31), in: RoundedRectangle(cornerRadius: 24))
             .padding(.horizontal, 40)
         }
         .onAppear {
