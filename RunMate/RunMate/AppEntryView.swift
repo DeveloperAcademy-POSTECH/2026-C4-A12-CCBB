@@ -80,6 +80,7 @@ struct AppEntryView: View {
     // MARK: - Methods
     
     private func loadData() async {
+        print("🔄 loadData")
         guard !currentUserID.isEmpty else {
             user = nil
             friend = nil

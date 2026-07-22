@@ -27,6 +27,21 @@ struct HomeView: View {
     private var friendTotalDistanceKM: Double {
         friend.totalDistanceKM
     }
+    
+    private var myCurrentDistance: Double {
+        user.totalDistanceKM + user.liveDistanceKM
+    }
+    
+    // 친구 확정 거리 + 친구가 현재 뛰고 있는 실시간 거리
+    private var friendCurrentDistance: Double {
+        friend.totalDistanceKM + friend.liveDistanceKM
+    }
+    
+    // 화면 UI(게이지 바, 남은 거리 등)에 그릴 때 사용할 최종 합산 거리
+    private var displayTotalDistance: Double {
+        myCurrentDistance + friendCurrentDistance
+    }
+    
     private var totalDistanceKM: Double {
         myTotalDistanceKM + friendTotalDistanceKM
     }
@@ -36,8 +51,9 @@ struct HomeView: View {
     }
     
     var nextLocationDistance: Double{
-        Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM - totalDistanceKM
-    }
+            // 💡 totalDistanceKM 대신 displayTotalDistance(실시간 합산) 사용
+            Checkpoint.nextLocation(totalDistanceKM: displayTotalDistance).targetDistanceKM - displayTotalDistance
+        }
     
     private func deleteFriend() async {
         
@@ -47,6 +63,9 @@ struct HomeView: View {
             try await cloudManager.deleteRoom(roomID: roomID)
             
             user.roomID = nil
+            user.totalDistanceKM = 0.0
+            user.liveDistanceKM = 0.0
+            user.isRunning = false
         } catch {
             print(error)
         }
@@ -109,12 +128,12 @@ struct HomeView: View {
                             
                             Capsule()
                                 .fill(Color(hex: 0xFF6D19))
-                                .frame(width: 316*(totalDistanceKM/(Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM)), height: 10)
+                                .frame(width: 316*(displayTotalDistance/(Checkpoint.nextLocation(totalDistanceKM: displayTotalDistance).targetDistanceKM)), height: 10)
                             
                             //현재 진행률
                             Capsule()
                                 .fill(Color(hex: 0xC9FF3F))
-                                .frame(width: 316*(myTotalDistanceKM/(Checkpoint.nextLocation(totalDistanceKM: totalDistanceKM).targetDistanceKM)), height: 10)
+                                .frame(width: 316*(myCurrentDistance/(Checkpoint.nextLocation(totalDistanceKM: displayTotalDistance).targetDistanceKM)), height: 10)
                         }
                         .padding(.top,21)
                     }
@@ -197,7 +216,7 @@ struct HomeView: View {
                                         .frame(height: 120)
                                     }
                                     
-                                    Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
+                                    Text("\(friendCurrentDistance, specifier: "%.2f")km")
                                         .font(.system(size: 16, weight: .bold))
                                         .foregroundColor(.white)
                                 }
@@ -239,7 +258,7 @@ struct HomeView: View {
                         viewModel.syncedTotalDistanceKM = totalDistanceKM
 
                         withAnimation(.easeInOut) {
-                            viewModel.startCountdownPhase()
+                            viewModel.startCountdownPhase(currentUser: user)
                         }
                     }) {
                         Text("러닝 시작")
@@ -255,9 +274,8 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showRecordView) {
                 RecordIView(
-                    userID: user.id,
-                    myDistance: myTotalDistanceKM,
-                    friendDistance: friendTotalDistanceKM
+                    myUser: user,
+                    friendUser: friend
                 )
             }
             .overlay {
