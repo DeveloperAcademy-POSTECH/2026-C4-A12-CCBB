@@ -10,17 +10,31 @@ struct WatchrunningView: View {
     var onFinished: () -> Void = {}
 
     var body: some View {
-        TabView {
-            distanceView
+        ZStack {
+            TabView {
+                distanceView
 
-            WatchButtonView(viewModel: viewModel, onFinished: onFinished)
+                WatchButtonView(viewModel: viewModel, onFinished: onFinished)
+            }
+            .tabViewStyle(.page)
+            .ignoresSafeArea()
+
+            // 새로운 체크포인트에 도달하면 마일스톤 화면이 위로 뜸
+            if let checkpoint = viewModel.milestone.activeCheckpoint {
+                WatchCheckpointAchievementView(checkpoint: checkpoint) {
+                    viewModel.milestone.dismiss()
+                }
+                .transition(.opacity)
+                .zIndex(1)
+            }
         }
-        .tabViewStyle(.page)
-        .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.3), value: viewModel.milestone.activeCheckpoint)
     }
 
     private var distanceView: some View {
         VStack {
+            Spacer()
+
             RoundedRectangle(cornerRadius: 3)
                 .fill(Color.white.opacity(0.4))
                 .frame(width: 155, height: 6)

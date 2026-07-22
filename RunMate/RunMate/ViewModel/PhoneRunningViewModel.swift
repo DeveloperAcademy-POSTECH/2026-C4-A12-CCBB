@@ -39,7 +39,8 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     private var achievedCheckpointIds: Set<String> = [] // 이번 러닝 세션 중에 이미 달성해서 팝업을 띄운 체크포인트 ID들을 저장 (중복 팝업 방지)
     @Published var activeCheckpoint: Checkpoint? // 현재 화면에 띄워줄 활성화된 체크포인트 데이터 정보
     
-    
+    // 러닝 시작 전 HomeView에서 세팅해주는 기존 누적 거리 (나 + 친구, 워치 동기화 전송용)
+    var syncedTotalDistanceKM: Double = 0.0
     // 사용자의 기존 누적 거리 + 이번 러닝 실시간 거리 = '총 누적 거리'
     // (예시 코드이므로 정원님의 실제 유저 DB 누적 거리 변수명에 맞게 조정하세요!)
     var totalAccumulatedDistanceKM: Double {
@@ -172,6 +173,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                         self.isCountingDown = false
                         
                         self.startTimer()
+                        self.sendTotalDistanceToWatch()
                     }
                 } else if let error = error {
                     print("빌더 개시 실패: \(error.localizedDescription)")
@@ -373,6 +375,15 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             }
         }
     
+    // 러닝 시작 시 워치에 기존 누적 거리를 동기화 (워치 체크포인트 판정용)
+    private func sendTotalDistanceToWatch() {
+        guard WCSession.default.activationState == .activated else { return }
+        let message: [String: Any] = ["totalDistanceKM": syncedTotalDistanceKM]
+        WCSession.default.sendMessage(message, replyHandler: nil) { error in
+            print("워치로 누적거리 전달 실패: \(error.localizedDescription)")
+        }
+    }
+
     private func sendStopSignalToWatch() {
         guard WCSession.default.activationState == .activated else { return }
         let command = ["command": "STOP_WORKOUT"]
@@ -380,7 +391,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             print("워치로 정지 신호 전달 실패: \(error.localizedDescription)")
         }
     }
-    
+
     // 러닝 시작 버튼 클릭 시 실행되는 함수
     func startCountdownPhase(currentUser: UserData) {
         self.currentUserID = currentUser.id // ID 저장
