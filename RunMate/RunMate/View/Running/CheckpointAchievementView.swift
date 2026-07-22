@@ -38,13 +38,22 @@ struct CheckpointAchievementView: View {
                         .foregroundColor(.white)
                     
                     Text("\(checkpoint.rawValue) 도착!")
-                        .font(.system(size: 40, weight: .bold))
+                        .font(.system(size: 36, weight: .bold))
                         .foregroundColor(.white)
                 }
                 .padding(.bottom, 40)
                 
-                // 캐릭터
-                Image("character_mockup_clap")
+                // 캐릭터 (일단 무조건 두 마리)
+                HStack(spacing: -50) {
+                    Character3DView(modelName: "character_main_Y")
+                        .frame(height: 250)
+                        .padding(.top, 20)
+                    
+                    Character3DView(modelName: "character_main_B")
+                        .frame(height: 250)
+                        .padding(.top, 20)
+                }
+                
                 
                 Spacer()
                 

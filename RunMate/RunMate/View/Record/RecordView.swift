@@ -50,7 +50,18 @@ struct RecordIView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     
-                    Image("character_mockup_handshake")
+//                    HStack(spacing: -30) {
+//                        Character3DView(modelName: "character_main_Y")
+//                            .frame(height: 120)
+//                            .padding(.top, 20)
+//                        
+//                        Character3DView(modelName: "character_main_B")
+//                            .frame(height: 120)
+//                            .padding(.top, 20)
+//                    }
+                    Image("character_two")
+                        .resizable()
+                        .frame(width: 180, height: 200)
                     
                     RegionMenuView(regions: regions, distances: distances, myDistance: myDistance, friendDistance: friendDistance)
                     ForEach(recordSections, id: \.title) { section in
