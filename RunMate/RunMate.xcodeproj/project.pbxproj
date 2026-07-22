@@ -66,6 +66,8 @@
 		908A5F953010A22600D51E10 /* Exceptions for "RunMate" folder in "RunMateWatch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				character_main_1.usdc,
+				character_main_2.usdc,
 				character_running_light.usdz,
 			);
 			target = 29486BC83004C944005D73AB /* RunMateWatch */;
