@@ -39,12 +39,12 @@ struct HomeView: View {
     }
     
     private func deleteFriend() async {
-
+        
         guard let roomID = user.roomID else { return }
-
+        
         do {
             try await cloudManager.deleteRoom(roomID: roomID)
-
+            
             user.roomID = nil
         } catch {
             print(error)
@@ -207,6 +207,18 @@ struct HomeView: View {
                     Spacer()
                     
                     Button(action: {
+                        user.isRunning = true
+                        
+                        // 💡 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
+                        Task {
+                            do {
+                                try await cloudManager.saveUser(user)
+                                print("☁️ [상태 변경] 러닝 시작! 서버에 isRunning = true 저장 완료")
+                            } catch {
+                                print("☁️ [상태 변경 에러]: \(error)")
+                            }
+                        }
+                        
                         withAnimation(.easeInOut) {
                             viewModel.startCountdownPhase()
                         }
