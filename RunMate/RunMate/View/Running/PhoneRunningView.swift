@@ -60,23 +60,23 @@ struct PhoneRunningView: View {
                 // 캐릭터
                 HStack(spacing: -50) {
                     Character3DView(
-                        modelName: "character_running_5",
+                        modelName: "character_running_light",
                         yAngle: 30.0,
-                        partColors: [
-                            "Cap_modeling" : .yellow,
-                            "Character": .white,
-                            "Eyes": .black
-                        ]
+//                        partColors: [
+//                            "Cap_modeling" : .yellow,
+//                            "Character": .white,
+//                            "Eyes": .black
+//                        ]
                     )
                     .frame(height: 350)
                     .padding(.top, 16)
                     
                     Character3DView(
-                        modelName: "character_running_5",
+                        modelName: "character_running_light",
                         yAngle: 30.0,
                         partColors: [
                             "Cap_modeling" : .blue,
-                            "Character": .white,
+                            //"Character": .white,
                             "Eyes": .black
                         ]
                     )

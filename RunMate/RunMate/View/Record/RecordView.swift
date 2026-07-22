@@ -61,7 +61,7 @@ struct RecordIView: View {
 //                    }
                     Image("character_two")
                         .resizable()
-                        .frame(width: 180, height: 200)
+                        .frame(width: 300, height: 200)
                     
                     RegionMenuView(regions: regions, distances: distances, myDistance: myDistance, friendDistance: friendDistance)
                     ForEach(recordSections, id: \.title) { section in
