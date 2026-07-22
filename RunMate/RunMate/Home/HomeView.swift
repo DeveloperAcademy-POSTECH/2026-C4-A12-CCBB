@@ -224,8 +224,10 @@ struct HomeView: View {
                     
                     Button(action: {
                         user.isRunning = true
+
                         
                         // 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
+ develop
                         Task {
                             do {
                                 try await cloudManager.saveUser(user)
@@ -234,7 +236,9 @@ struct HomeView: View {
                                 print("☁️ [상태 변경 에러]: \(error)")
                             }
                         }
-                        
+
+                        viewModel.syncedTotalDistanceKM = totalDistanceKM
+
                         withAnimation(.easeInOut) {
                             viewModel.startCountdownPhase()
                         }
@@ -325,7 +329,17 @@ struct HomeView: View {
                     }
                 )
             }
-        })
+ zen
+        }
+        // 워치가 언제 연결되든 최신 누적 거리를 보내줄 수 있게, 또 워치 러닝 종료 시 CloudKit에 저장할 유저를 알 수 있게 항상 최신값으로 유지
+        .onAppear {
+            PhoneNetManager.shared.currentTotalDistanceKM = totalDistanceKM
+            PhoneNetManager.shared.currentUserID = user.id
+        }
+        .onChange(of: totalDistanceKM) { _, newValue in
+            PhoneNetManager.shared.currentTotalDistanceKM = newValue
+        }
+
     }
 }
 
