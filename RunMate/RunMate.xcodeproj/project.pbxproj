@@ -8,8 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		29486BD33004C946005D73AB /* RunMateWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 29486BC93004C944005D73AB /* RunMateWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		908A5E2E300F86A400D51E10 /* character_running.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 908A5E2C300F86A400D51E10 /* character_running.usdz */; };
-		908A5E3D300F892000D51E10 /* character_running.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 908A5E2C300F86A400D51E10 /* character_running.usdz */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,10 +37,16 @@
 /* Begin PBXFileReference section */
 		29486BA43004C4ED005D73AB /* RunMate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RunMate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		29486BC93004C944005D73AB /* RunMateWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RunMateWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		908A5E2C300F86A400D51E10 /* character_running.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; path = character_running.usdz; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		290515A530105885002274F9 /* Exceptions for "RunMateWatch" folder in "RunMateWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 29486BC83004C944005D73AB /* RunMateWatch */;
+		};
 		29A68434300E4FE900D6CC70 /* Exceptions for "RunMate" folder in "RunMate" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -59,18 +63,6 @@
 			);
 			target = 29486BC83004C944005D73AB /* RunMateWatch */;
 		};
-		908A5E3C300F891100D51E10 /* Exceptions for "RunMate" folder in "RunMateWatch" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				character_face_B.usdc,
-				character_face_Y.usdc,
-				character_main_B.usdc,
-				character_main_Y.usdc,
-				character_pause.usdc,
-				character_running_5.usdz,
-			);
-			target = 29486BC83004C944005D73AB /* RunMateWatch */;
-		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -78,13 +70,15 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				29A68434300E4FE900D6CC70 /* Exceptions for "RunMate" folder in "RunMate" target */,
-				908A5E3C300F891100D51E10 /* Exceptions for "RunMate" folder in "RunMateWatch" target */,
 			);
 			path = RunMate;
 			sourceTree = "<group>";
 		};
 		29486BCA3004C945005D73AB /* RunMateWatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				290515A530105885002274F9 /* Exceptions for "RunMateWatch" folder in "RunMateWatch" target */,
+			);
 			path = RunMateWatch;
 			sourceTree = "<group>";
 		};
@@ -130,7 +124,6 @@
 		29486BA53004C4ED005D73AB /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				908A5E2C300F86A400D51E10 /* character_running.usdz */,
 				29486BA43004C4ED005D73AB /* RunMate.app */,
 				29486BC93004C944005D73AB /* RunMateWatch.app */,
 			);
@@ -237,7 +230,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				908A5E3D300F892000D51E10 /* character_running.usdz in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -245,7 +237,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				908A5E2E300F86A400D51E10 /* character_running.usdz in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -407,9 +398,10 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BNBKG2ANJZ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RunMate/Info.plist;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "러닝 중 실시간 달린 거리 및 페이스 측정을 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "러닝 운동 결과를 저장하기 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -444,9 +436,10 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BNBKG2ANJZ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RunMate/Info.plist;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "러닝 중 실시간 달린 거리 및 페이스 측정을 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "러닝 운동 결과를 저장하기 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -480,14 +473,15 @@
 				CODE_SIGN_ENTITLEMENTS = RunMateWatch/RunMateWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BNBKG2ANJZ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RunMateWatch/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = RunMateWatch;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "러닝 중 실시간 달린 거리 및 페이스 측정을 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "러닝 운동 결과를 저장하기 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.jeongwon.RunMate;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.jeongbinlee.RunMate;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -516,14 +510,15 @@
 				CODE_SIGN_ENTITLEMENTS = RunMateWatch/RunMateWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BNBKG2ANJZ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RunMateWatch/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = RunMateWatch;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "러닝 중 실시간 달린 거리 및 페이스 측정을 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "러닝 운동 결과를 저장하기 위해 건강 데이터 권한이 필요합니다.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.jeongwon.RunMate;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.jeongbinlee.RunMate;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

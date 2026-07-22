@@ -254,6 +254,111 @@ final class CloudKitManager {
         try await database.save(record)
     }
     
+    
+    func fetchRunRecords(userID: String) async throws -> [RunRecord] {
+        let predicate = NSPredicate(
+            format: "%K == %@",
+            "userID",
+            userID
+        )
+
+        let query = CKQuery(
+            recordType: "RunRecord",
+            predicate: predicate
+        )
+
+        query.sortDescriptors = [
+            NSSortDescriptor(key: "createdAt", ascending: false)
+        ]
+
+        let (results, _) = try await database.records(
+            matching: query
+        )
+
+        return try results.compactMap { _, result in
+            let record = try result.get()
+
+            guard
+                let distance = record["distanceKM"] as? Double,
+                let duration = record["durationSeconds"] as? Int,
+                let pace = record["pace"] as? String,
+                let createdAt = record["createdAt"] as? Date
+            else {
+                return nil
+            }
+
+            return RunRecord(
+                id: record.recordID.recordName,
+                userID: userID,
+                distance: distance,
+                duration: duration,
+                pace: pace,
+                createdAt: createdAt
+            )
+        }
+    }
+    
+    func deleteRoom(roomID: String) async throws {
+
+        // 1. 방 정보 가져오기
+        let room = try await fetchRoom(roomID: roomID)
+
+        // 2. 두 유저 가져오기
+        var host = try await fetchUser(userID: room.hostUserID)
+
+        guard let friendID = room.friendUserID else {
+            throw CloudKitError.invalidRoomRecord
+        }
+
+        var friend = try await fetchUser(userID: friendID)
+
+        // 3. 내 RunRecord 삭제
+        try await deleteRunRecords(userID: host.id)
+
+        // 4. 친구 RunRecord 삭제
+        try await deleteRunRecords(userID: friend.id)
+
+        // 5. Room 삭제
+        let roomRecordID = CKRecord.ID(recordName: roomID)
+        _ = try await database.deleteRecord(withID: roomRecordID)
+
+        
+        // 6. roomID 제거
+        host.totalDistanceKM = 0
+        friend.totalDistanceKM = 0
+        
+        host.roomID = nil
+        friend.roomID = nil
+
+        // 7. User 저장
+        try await saveUser(host)
+        try await saveUser(friend)
+    }
+    
+    private func deleteRunRecords(userID: String) async throws {
+
+        let predicate = NSPredicate(
+            format: "%K == %@",
+            "userID",
+            userID
+        )
+
+        let query = CKQuery(
+            recordType: "RunRecord",
+            predicate: predicate
+        )
+
+        let (results, _) = try await database.records(matching: query)
+
+        for (_, result) in results {
+
+            let record = try result.get()
+
+            _ = try await database.deleteRecord(
+                withID: record.recordID
+            )
+        }
+    }
 }
 
 enum CloudKitError: Error {
@@ -262,4 +367,37 @@ enum CloudKitError: Error {
     case userNotFound
     case cannotAddMyself
     case userAlreadyInRoom
+}
+
+
+extension CloudKitManager {
+    func subscribeToUserData(userID: String) async {
+        let subscriptionID = "sub-user-\(userID)"
+        
+        do {
+            _ = try await database.subscription(for: subscriptionID)
+            return // 이미 구독 중이면 중복 생성 방지
+        } catch { }
+        
+        // 특정 userID를 가진 레코드가 "업데이트" 될 때 작동하도록 조건 설정
+        let predicate = NSPredicate(format: "recordID == %@", CKRecord.ID(recordName: userID))
+        let subscription = CKQuerySubscription(
+            recordType: CloudSchema.RecordType.userData,
+            predicate: predicate,
+            subscriptionID: subscriptionID,
+            options: [.firesOnRecordUpdate] // 💡 업데이트 감지!
+        )
+        
+        // 배너 알림 없이 백그라운드 데이터만 깨우는 조용한 푸시 설정
+        let notificationInfo = CKSubscription.NotificationInfo()
+        notificationInfo.shouldSendContentAvailable = true
+        subscription.notificationInfo = notificationInfo
+        
+        do {
+            try await database.save(subscription)
+            print("✅ 데이터 구독 성공! (구독대상 ID: \(userID))")
+        } catch {
+            print("❌ 구독 실패: \(error)")
+        }
+    }
 }
