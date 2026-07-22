@@ -13,7 +13,7 @@ struct HomeView: View {
     let checkpoint: Checkpoint
     
     @State private var isProfilePresented = false
-    @ObservedObject var viewModel: PhoneRunningViewModel // 기존 뷰모델
+    @StateObject var viewModel = PhoneRunningViewModel() // 기존 뷰모델
     @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
     @State private var showRecordView = false
     @State private var showDeleteFriendAlert = false

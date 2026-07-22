@@ -22,7 +22,7 @@ enum Checkpoint: String, CaseIterable, Identifiable {
     var targetDistanceKM: Double {
         switch self {
         case .seoul:            return 0.0
-        case .sahara:           return 50.0 // 테스트용 500m
+        case .sahara:           return 0.5 // 테스트용 500m
         case .machuPicchu:      return 250.0
         case .pamukkale:        return 600.0
         case .pinkSandBeach:    return 1200.0

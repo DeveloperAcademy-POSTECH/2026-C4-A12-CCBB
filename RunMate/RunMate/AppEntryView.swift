@@ -30,8 +30,7 @@ struct AppEntryView: View {
                     HomeView(
                         user: userBinding,
                         friend: friend,
-                        checkpoint: Checkpoint.currentLocation(totalDistanceKM: userBinding.wrappedValue.totalDistanceKM + friend.totalDistanceKM),
-                        viewModel: PhoneRunningViewModel()
+                        checkpoint: Checkpoint.currentLocation(totalDistanceKM: userBinding.wrappedValue.totalDistanceKM + friend.totalDistanceKM)
                     )
                     
                 } else {
@@ -88,10 +87,19 @@ struct AppEntryView: View {
         }
         
         do {
-            let loadedUser = try await cloudManager.fetchUser(
-                userID: currentUserID
-            )
+            var loadedUser = try await cloudManager.fetchUser(userID: currentUserID)
             
+            // 앱을 방금 막 켰는데 러닝 중(true)이라고 되어 있다면? (비정상 강제 종료되었던 것)
+            if loadedUser.isRunning {
+                print("⚠️ 비정상 종료 감지! 러닝 상태를 초기화합니다.")
+                loadedUser.isRunning = false
+                loadedUser.liveDistanceKM = 0.0
+                
+                // 클라우드 서버의 내 상태도 정상으로 덮어씌워 줌 (이때 친구 폰으로 푸시가 가서 친구 화면도 꺼짐!)
+                Task {
+                    try? await cloudManager.saveUser(loadedUser)
+                }
+            }
             let loadedFriend: UserData?
             
             if let roomID = loadedUser.roomID {
