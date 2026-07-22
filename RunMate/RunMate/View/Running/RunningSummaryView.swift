@@ -60,7 +60,7 @@ struct RunningSummaryView: View {
                     if isCheckpointReached {
                         // 말풍선
                         VStack(spacing: 0) {
-                            Text("드디어 \(checkpoint.id.을를) 돌파했네요!")
+                            Text("\(checkpoint.id.을를) 돌파했네요!")
                                 .font(.callout).bold()
                                 .foregroundColor(.black)
                                 .padding(.horizontal, 24)
@@ -79,11 +79,15 @@ struct RunningSummaryView: View {
                     }
                     
                     // 캐릭터
-                    Image("character_mockup_handshake")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 180)
-                        .padding(.bottom, 40)
+                    HStack(spacing: -80) {
+                        Character3DView(modelName: "character_main_Y")
+                            .frame(height: 250)
+                            .padding(.top, 20)
+                        
+                        Character3DView(modelName: "character_main_B")
+                            .frame(height: 250)
+                            .padding(.top, 20)
+                    }
                     
                     // 측정 지표 리포트 카드
                     VStack(spacing: 18) {

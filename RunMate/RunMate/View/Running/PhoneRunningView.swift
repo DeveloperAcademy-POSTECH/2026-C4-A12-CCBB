@@ -58,17 +58,31 @@ struct PhoneRunningView: View {
                 
         
                 // 캐릭터
-                Character3DView(
-                    modelName: "character_running_5",
-                    yAngle: 30.0,
-                    partColors: [
-                        "Cap_modeling" : .blue,
-                         "Character": .white,
-                         "Eyes": .black
-                    ]
-                )
-                .frame(height: 400)
-                .padding(.top, 16)
+                HStack(spacing: -50) {
+                    Character3DView(
+                        modelName: "character_running_5",
+                        yAngle: 30.0,
+                        partColors: [
+                            "Cap_modeling" : .yellow,
+                            "Character": .white,
+                            "Eyes": .black
+                        ]
+                    )
+                    .frame(height: 350)
+                    .padding(.top, 16)
+                    
+                    Character3DView(
+                        modelName: "character_running_5",
+                        yAngle: 30.0,
+                        partColors: [
+                            "Cap_modeling" : .blue,
+                            "Character": .white,
+                            "Eyes": .black
+                        ]
+                    )
+                    .frame(height: 250)
+                    .padding(.top, 16)
+                }
     
                 
                 Spacer()
@@ -163,6 +177,6 @@ struct CustomProgressBar: View {
                 isRunning: false,
                 roomID: nil
             )),
-            checkpoint: .sahara
+            checkpoint: .seoul
         )
 }

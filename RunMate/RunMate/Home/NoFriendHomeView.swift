@@ -68,7 +68,7 @@ struct NoFriendHomeView: View {
                 .padding(.top,40)
                 .padding(.bottom, 41)
                 
-                // 🎨 카드 스타일링 핵심
+                // 카드 스타일링 핵심
                 .background(
                     RoundedRectangle(cornerRadius: 16)
                         .background(.ultraThinMaterial)
@@ -91,13 +91,10 @@ struct NoFriendHomeView: View {
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.white)
                             
-                            // 3D 캐릭터 이미지 (임시로 SF Symbol 사용)
-                            Image(systemName: "figure.walk")
+                            // 3D 캐릭터
+                            Image("character_face_Y_img")
                                 .resizable()
-                                .scaledToFit()
-                                .frame(height: 80)
-                                .foregroundColor(.white)
-                                .padding(.vertical,15)
+                                .frame(width: 130, height: 120)
                             
                             Text("0km")
                                 .font(.system(size: 16, weight: .bold))

@@ -132,9 +132,10 @@ struct HomeView: View {
                                     .foregroundColor(.white)
                                 
                                 // 3D 캐릭터 이미지
-                                Character3DView(modelName: "character_pause")
-                                    .frame(height: 120)
-                                    .padding(.top, 20)
+                                Image("character_face_Y_img")
+                                    .resizable()
+                                    .frame(width: 130, height: 120)
+                                    .padding(.vertical, 8)
                                 
                                 Text("\(myTotalDistanceKM, specifier: "%.2f")km")
                                     .font(.system(size: 16, weight: .bold))
@@ -162,9 +163,10 @@ struct HomeView: View {
                                     .foregroundColor(.white)
                                 
                                 // 3D 캐릭터 이미지
-                                Character3DView(modelName: "character_pause")
-                                    .frame(height: 120)
-                                    .padding(.top, 20)
+                                Image("character_face_B_img")
+                                    .resizable()
+                                    .frame(width: 130, height: 120)
+                                    .padding(.vertical, 8)
                                 
                                 Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
                                     .font(.system(size: 16, weight: .bold))

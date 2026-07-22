@@ -20,10 +20,11 @@ struct NamebuildView: View {
             Color(hex: 0x121212).ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 0) {
-                Image("character_mockup")
+                Image("character_one")
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 184)
                     .padding(.bottom, 42)
+                
                 HStack {
                     Text("닉네임을 입력해주세요.")
                         .font(.system(size: 17))
