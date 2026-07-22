@@ -147,10 +147,10 @@ struct HomeView: View {
                                     .foregroundColor(.white)
                                 
                                 // 3D 캐릭터 이미지
-                                Image("character_face_Y_img")
-                                    .resizable()
-                                    .frame(width: 130, height: 120)
-                                    .padding(.vertical, 8)
+                                Character3DView(
+                                    modelName: "character_main_2",
+                                )
+                                .frame(height: 120)
                                 
                                 Text("\(myTotalDistanceKM, specifier: "%.2f")km")
                                     .font(.system(size: 16, weight: .bold))
@@ -170,38 +170,45 @@ struct HomeView: View {
                         }
                         .buttonStyle(PlainButtonStyle())
                         
-                        Button(action: {showDeleteFriendAlert = true
+                        Button(action: {
+                            showDeleteFriendAlert = true
                         }) {
-                            VStack(spacing: 0) {
-                                Text(friend.nickname)
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
-                                
-                                // 3D 캐릭터 이미지
-                                Image("character_face_B_img")
-                                    .resizable()
-                                    .frame(width: 130, height: 120)
-                                    .padding(.vertical, 8)
-                                
-                                Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
+                            ZStack {
+                                VStack(spacing: 0) {
+                                    Text(friend.nickname)
+                                        .font(.system(size: 16, weight: .bold))
+                                        .foregroundColor(.white)
+                                    
+                                    // 3D 캐릭터 이미지, 친구가 러닝 중이면 움직임
+                                    if friend.isRunning {
+                                        Character3DView(
+                                            modelName: "character_running_light",
+                                            yAngle: 30.0,
+                                            partColors: [
+                                                "Cap_modeling" : .blue,
+                                            ]
+                                        )
+                                        .frame(height: 140)
+                                        .padding(.vertical, -10)
+                                    } else {
+                                        Character3DView(
+                                            modelName: "character_main_1",
+                                        )
+                                        .frame(height: 120)
+                                    }
+                                    
+                                    Text("\(friendTotalDistanceKM, specifier: "%.2f")km")
+                                        .font(.system(size: 16, weight: .bold))
+                                        .foregroundColor(.white)
+                                }
+                                .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
+                                .frame(height: 220)         // 카드 높이 고정
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .background(.ultraThinMaterial)
+                                )
+                                .cornerRadius(16)
                             }
-                            .frame(maxWidth: .infinity) // 화면을 반반씩 나눠 가지도록 설정
-                            .frame(height: 220)         // 카드 높이 고정
-                            .background(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .background(.ultraThinMaterial)
-                            )
-                            .cornerRadius(16)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(friend.isRunning ? Color(hex: 0xC9FF3F) : Color.white.opacity(0.2),
-                                            lineWidth: friend.isRunning ? 3 : 1)
-                            )
-                            // 💡 2. 달리고 있을 때만 형광색 그림자(Glow) 효과 부여
-                            .shadow(color: friend.isRunning ? Color(hex: 0xC9FF3F).opacity(isGlowing ? 0.8 : 0.2) : .clear,
-                                    radius: friend.isRunning ? 15 : 0)
                         }
                         .buttonStyle(PlainButtonStyle())
                         .onAppear {
@@ -218,7 +225,7 @@ struct HomeView: View {
                     Button(action: {
                         user.isRunning = true
                         
-                        // 💡 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
+                        // 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
                         Task {
                             do {
                                 try await cloudManager.saveUser(user)
@@ -271,7 +278,7 @@ struct HomeView: View {
                 switch viewModel.runningStatus {
                 case .start, .pause:
                     // 달리는 중이거나 일시정지일 때는 무조건 러닝 실시간 측정 화면
-                    PhoneRunningView(viewModel: self.viewModel, user: $user, checkpoint: Checkpoint.currentLocation(totalDistanceKM: self.totalDistanceKM))
+                    PhoneRunningView(viewModel: self.viewModel, user: $user, friend: friend, checkpoint: Checkpoint.currentLocation(totalDistanceKM: self.totalDistanceKM))
                     
                 case .checkpoint:
                     // 체크포인트 달성 상태 진입 시 브릿지 화면 노출
@@ -307,7 +314,7 @@ struct HomeView: View {
             }
             .animation(.easeInOut(duration: 0.3), value: viewModel.runningStatus)
         }
-        .overlay {
+        .overlay(content: {
             if showDeleteFriendAlert {
                 DeleteFriendOverlay(
                     isPresented: $showDeleteFriendAlert,
@@ -318,7 +325,7 @@ struct HomeView: View {
                     }
                 )
             }
-        }
+        })
     }
 }
 
@@ -339,9 +346,9 @@ struct HomeView: View {
         inviteCode: "#654321",
         totalDistanceKM: 0,
         liveDistanceKM: 0,
-        isRunning: false,
+        isRunning: true,
         roomID: "preview-room"
-    ), checkpoint: .seoul,
+    ), checkpoint: .sahara,
              viewModel: PhoneRunningViewModel()
     )
 }
