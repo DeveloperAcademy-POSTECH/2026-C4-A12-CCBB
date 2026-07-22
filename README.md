@@ -31,4 +31,40 @@ ex) <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&lo
 
 ## :people_hugging: Authors
 
-@username, @username, @username, @username, @username, @username
+<table>
+  <tr align="center">
+    <td width="200"><b>빈 BIN</b></td>
+    <td width="200"><b>젠 Zen</b></td>
+    <td width="200"><b>하르딘 Jardín</b></td>
+    <td width="200"><b>비비 BIBI</b></td>
+    <td width="200"><b>루크 Luke</b></td>
+    <td width="200"><b>클레어 Claire</b></td>
+  </tr>
+  <tr align="center">
+    <td><img src="https://github.com/user-attachments/assets/ec790596-9b59-4ce1-aaf5-ae655e8947ea" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/ae203c97-2c27-49bc-abcc-73a895316a45" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/6c7735bb-ad59-45cd-82aa-9d13045d034d" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/6a0f6ba2-dfa1-4e0c-b6f8-c09f0cdc2372" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/f78e11db-cb83-4e32-b0e8-7b77f8b47e6f" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/b6561c77-3737-4166-aa63-ebee60bde07b" width="150"></td>
+  </tr>
+  <tr align="center">
+    <td>iOS Developer</td>
+    <td>iOS Developer</td>
+    <td>iOS Developer</td>
+    <td>Designer</td>
+    <td>Designer</td>
+    <td>Designer</td>
+  </tr>
+  <tr align="center">
+    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/kiim672">@kiim672</a></td>
+    <td><a href="https://github.com/frutacruda">@frutacruda</a></td>
+    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/">@githubID</a></td>
+  </tr>
+</table>
+
+
+
