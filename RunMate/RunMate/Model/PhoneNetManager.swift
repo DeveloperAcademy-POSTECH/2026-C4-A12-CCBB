@@ -33,7 +33,7 @@ class PhoneNetManager: NSObject, WCSessionDelegate, ObservableObject {
             updatedData.distanceKM = message["distance"] as? Double ?? 0.0
             updatedData.heartRateBPM = message["heartRate"] as? Double ?? 0.0
             updatedData.paceString = message["pace"] as? String ?? "-'--"
-            
+
             self.liveData = updatedData
         }
     }

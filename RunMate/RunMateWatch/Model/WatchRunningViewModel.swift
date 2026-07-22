@@ -11,15 +11,30 @@ import WatchConnectivity
 class WatchRunningViewModel: NSObject, ObservableObject {
     @Published var liveRunningData = RunningData()
     @Published var isPaused = false
+    @Published var didReceiveStopFromPhone = false // 폰에서 종료 신호를 받으면 true (화면 전환 트리거용)
+    let milestone = CheckpointMilestoneModel() // 체크포인트(마일스톤) 도달 판정 전담 모델
+
+    private var syncedTotalDistanceKM: Double = 0.0 // 폰에서 동기화받은 기존 누적 거리 (나 + 친구)
+
+    // 체크포인트 판정/배경전환에 쓸 총 거리 = 동기화된 누적거리 + 이번 세션 라이브 거리
+    var totalDistanceKMForCheckpoint: Double {
+        syncedTotalDistanceKM + liveRunningData.distanceKM
+    }
 
     private let healthStore = HKHealthStore()
     private var workoutSession: HKWorkoutSession?
     private var workoutBuilder: HKLiveWorkoutBuilder?
     private var timer: Timer?
     private var secondsElapsed = 0
+    private var cancellables = Set<AnyCancellable>()
 
     override init() {
         super.init()
+        // milestone 내부 변경도 이 뷰모델을 관찰하는 화면에 그대로 전파되도록 연결
+        milestone.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
@@ -60,6 +75,7 @@ class WatchRunningViewModel: NSObject, ObservableObject {
             workoutBuilder?.beginCollection(withStart: startDate) { _, _ in }
 
             secondsElapsed = 0 // 숫자 초기화 후 타이머 시작
+            milestone.reset()
             DispatchQueue.main.async {
                 self.liveRunningData = RunningData()
             }
@@ -140,6 +156,7 @@ extension WatchRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
                 self.liveRunningData.distanceKM = distanceKM
             }
             self.updatePace(distanceKM: distanceKM) // 거리 갱신될 때마다 평균 페이스도 다시 계산
+            self.milestone.checkAchievement(distanceKM: self.syncedTotalDistanceKM + distanceKM) // 체크포인트 도달 여부도 함께 확인
         }
 
         if let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate), //심박수
@@ -163,4 +180,21 @@ extension WatchRunningViewModel: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderD
 
 extension WatchRunningViewModel: WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+
+    // 폰에서 러닝 시작 시 보내주는 기존 누적 거리 수신
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if let totalDistanceKM = message["totalDistanceKM"] as? Double {
+            DispatchQueue.main.async {
+                self.syncedTotalDistanceKM = totalDistanceKM
+            }
+        }
+
+        // 폰에서 러닝 종료 시 보내주는 정지 신호 수신
+        if let command = message["command"] as? String, command == "STOP_WORKOUT" {
+            stopRunning()
+            DispatchQueue.main.async {
+                self.didReceiveStopFromPhone = true
+            }
+        }
+    }
 }

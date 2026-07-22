@@ -217,7 +217,7 @@ struct HomeView: View {
                     
                     Button(action: {
                         user.isRunning = true
-                        
+
                         // 💡 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
                         Task {
                             do {
@@ -227,7 +227,9 @@ struct HomeView: View {
                                 print("☁️ [상태 변경 에러]: \(error)")
                             }
                         }
-                        
+
+                        viewModel.syncedTotalDistanceKM = totalDistanceKM
+
                         withAnimation(.easeInOut) {
                             viewModel.startCountdownPhase()
                         }

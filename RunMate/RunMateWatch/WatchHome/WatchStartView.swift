@@ -13,18 +13,17 @@ struct WatchStartView: View {
     @State private var screen: Screen = .start
     @StateObject private var viewModel = WatchRunningViewModel()
 
-    private var isPreview: Bool {
-        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+    // 현재 거리 기준 체크포인트 배경 - 시작/카운트다운/러닝/기록 화면 전체에 공통 적용
+    private var currentCheckpoint: Checkpoint {
+        Checkpoint.currentLocation(totalDistanceKM: viewModel.totalDistanceKMForCheckpoint)
     }
 
     var body: some View {
         ZStack {
-            if isPreview {
-                Image("SEOUL")
-                    .resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
-            }
+            Image(currentCheckpoint.bgImageName)
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
 
             switch screen {
             case .finished:
@@ -69,6 +68,12 @@ struct WatchStartView: View {
                 .accessibilityHint("탭하면 카운트다운 후 러닝이 시작됩니다")
                 .handGestureShortcut(.primaryAction) // 검지+엄지 더블탭 제스처로 이 버튼 실행
             }
+        }
+        // 폰에서 러닝 종료 신호가 오면(달리는 중/일시정지 중이었을 때) 워치도 기록 화면으로 전환
+        .onChange(of: viewModel.didReceiveStopFromPhone) { _, receivedStop in
+            guard receivedStop else { return }
+            screen = .finished
+            viewModel.didReceiveStopFromPhone = false
         }
     }
 }
