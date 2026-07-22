@@ -20,22 +20,9 @@ enum Checkpoint: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }
     
     var targetDistanceKM: Double {
-#if os(watchOS)
-        // 워치는 테스트하기 쉽도록 실제 값의 1/100로 축소
         switch self {
         case .seoul:            return 0.0
-        case .sahara:           return 0.5
-        case .machuPicchu:      return 2.5
-        case .pamukkale:        return 6.0
-        case .pinkSandBeach:    return 12.0
-        case .salarDeUyuni:     return 25.0
-        case .northernLights:   return 50.0
-        case .antarcticStation: return 100.0
-        }
-#else
-        switch self {
-        case .seoul:            return 0.0
-        case .sahara:           return 50.0
+        case .sahara:           return 0.01 // 테스트용 10m
         case .machuPicchu:      return 250.0
         case .pamukkale:        return 600.0
         case .pinkSandBeach:    return 1200.0
@@ -43,7 +30,6 @@ enum Checkpoint: String, CaseIterable, Identifiable {
         case .northernLights:   return 5000.0
         case .antarcticStation: return 10000.0
         }
-#endif
     }
     
     var bgImageName: String {

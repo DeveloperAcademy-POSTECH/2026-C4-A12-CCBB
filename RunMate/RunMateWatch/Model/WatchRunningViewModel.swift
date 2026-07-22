@@ -91,6 +91,7 @@ class WatchRunningViewModel: NSObject, ObservableObject {
         workoutBuilder?.endCollection(withEnd: Date()) { [weak self] _, _ in
             self?.workoutBuilder?.finishWorkout { _, _ in } // 운동기록 건강앱 저장
         }
+        sendFinishedRunToPhone() // 워치 단독 러닝 기록도 폰의 CloudKit에 반영되도록 최종 결과 전달
     }
 
     func pauseRunning() { // 일시정지 버튼 누름
@@ -131,6 +132,18 @@ class WatchRunningViewModel: NSObject, ObservableObject {
         DispatchQueue.main.async {
             self.liveRunningData.paceString = String(format: "%d'%02d\"", paceMins, paceSecs)
         }
+    }
+
+    // 러닝 종료 시 최종 기록을 폰에 전달 (폰이 CloudKit에 누적거리/기록으로 저장)
+    private func sendFinishedRunToPhone() {
+        guard WCSession.default.activationState == .activated else { return }
+        let message: [String: Any] = [
+            "runFinished": true,
+            "finishedDistanceKM": liveRunningData.distanceKM,
+            "finishedDurationSeconds": secondsElapsed,
+            "finishedPace": liveRunningData.paceString
+        ]
+        WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil)
     }
 
     private func sendToPhone() { // 휴대폰으로 전달

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import WatchKit
 
 struct WatchCheckpointAchievementView: View {
     let checkpoint: Checkpoint
@@ -42,6 +43,9 @@ struct WatchCheckpointAchievementView: View {
                     .padding(.bottom, 20)
             }
             .padding(.horizontal, 14)
+        }
+        .onAppear {
+            WKInterfaceDevice.current().play(.success)
         }
         .task {
             // 3초 뒤 자동으로 원래 러닝 화면으로 복귀

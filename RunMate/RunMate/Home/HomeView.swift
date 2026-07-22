@@ -321,6 +321,14 @@ struct HomeView: View {
                 )
             }
         }
+        // 워치가 언제 연결되든 최신 누적 거리를 보내줄 수 있게, 또 워치 러닝 종료 시 CloudKit에 저장할 유저를 알 수 있게 항상 최신값으로 유지
+        .onAppear {
+            PhoneNetManager.shared.currentTotalDistanceKM = totalDistanceKM
+            PhoneNetManager.shared.currentUserID = user.id
+        }
+        .onChange(of: totalDistanceKM) { _, newValue in
+            PhoneNetManager.shared.currentTotalDistanceKM = newValue
+        }
     }
 }
 
