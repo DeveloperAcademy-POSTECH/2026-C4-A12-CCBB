@@ -17,6 +17,7 @@ struct HomeView: View {
     @State private var isCountingDown = false   // 카운트다운 트리거용 로컬 상태
     @State private var showRecordView = false
     @State private var showDeleteFriendAlert = false
+    @State private var isGlowing = false
     private let cloudManager = CloudKitManager()
     
     private var myTotalDistanceKM: Double {
@@ -195,11 +196,19 @@ struct HomeView: View {
                             .cornerRadius(16)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                                    .stroke(friend.isRunning ? Color(hex: 0xC9FF3F) : Color.white.opacity(0.2),
+                                            lineWidth: friend.isRunning ? 3 : 1)
                             )
+                            // 💡 2. 달리고 있을 때만 형광색 그림자(Glow) 효과 부여
+                            .shadow(color: friend.isRunning ? Color(hex: 0xC9FF3F).opacity(isGlowing ? 0.8 : 0.2) : .clear,
+                                    radius: friend.isRunning ? 15 : 0)
                         }
                         .buttonStyle(PlainButtonStyle())
-                        
+                        .onAppear {
+                            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                                isGlowing = true
+                            }
+                        }
                         
                     }
                     .padding(20)
