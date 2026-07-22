@@ -1,7 +1,9 @@
 # 2026-C4-A12-CCBB
 
-# :iphone: [Project/App Name]
+# :iphone: [PacePort]
 [Logo/Cover Image]
+<img width="256" height="256" alt="AppIcon" src="https://github.com/user-attachments/assets/84893aed-44a8-4d41-9110-832ce268626d" />
+
 
 [App statement]
 
@@ -46,7 +48,7 @@ ex) <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&lo
     <td><img src="https://github.com/user-attachments/assets/6c7735bb-ad59-45cd-82aa-9d13045d034d" width="150"></td>
     <td><img src="https://github.com/user-attachments/assets/6a0f6ba2-dfa1-4e0c-b6f8-c09f0cdc2372" width="150"></td>
     <td><img src="https://github.com/user-attachments/assets/f78e11db-cb83-4e32-b0e8-7b77f8b47e6f" width="150"></td>
-    <td><img src="https://github.com/user-attachments/assets/52ab5a0e-d978-4cbd-a5cb-036fe517d586" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/ef6f3393-ff1e-44c2-8e93-4056cd11704c" width="150"></td>
   </tr>
   <tr align="center">
     <td>iOS Developer</td>
@@ -66,7 +68,5 @@ ex) <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&lo
   </tr>
 </table>
 
-
-<img width="480" height="480" alt="4E4A9E23-6F06-46D2-A7A6-7F4DC82B766D" src="https://github.com/user-attachments/assets/52ab5a0e-d978-4cbd-a5cb-036fe517d586" />
 
 
