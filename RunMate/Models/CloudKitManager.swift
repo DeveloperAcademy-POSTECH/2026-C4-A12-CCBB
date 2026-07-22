@@ -368,3 +368,36 @@ enum CloudKitError: Error {
     case cannotAddMyself
     case userAlreadyInRoom
 }
+
+
+extension CloudKitManager {
+    func subscribeToUserData(userID: String) async {
+        let subscriptionID = "sub-user-\(userID)"
+        
+        do {
+            _ = try await database.subscription(for: subscriptionID)
+            return // 이미 구독 중이면 중복 생성 방지
+        } catch { }
+        
+        // 특정 userID를 가진 레코드가 "업데이트" 될 때 작동하도록 조건 설정
+        let predicate = NSPredicate(format: "recordID == %@", CKRecord.ID(recordName: userID))
+        let subscription = CKQuerySubscription(
+            recordType: CloudSchema.RecordType.userData,
+            predicate: predicate,
+            subscriptionID: subscriptionID,
+            options: [.firesOnRecordUpdate] // 💡 업데이트 감지!
+        )
+        
+        // 배너 알림 없이 백그라운드 데이터만 깨우는 조용한 푸시 설정
+        let notificationInfo = CKSubscription.NotificationInfo()
+        notificationInfo.shouldSendContentAvailable = true
+        subscription.notificationInfo = notificationInfo
+        
+        do {
+            try await database.save(subscription)
+            print("✅ 데이터 구독 성공! (구독대상 ID: \(userID))")
+        } catch {
+            print("❌ 구독 실패: \(error)")
+        }
+    }
+}
