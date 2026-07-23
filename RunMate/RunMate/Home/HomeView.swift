@@ -51,9 +51,9 @@ struct HomeView: View {
     }
     
     var nextLocationDistance: Double{
-            // 💡 totalDistanceKM 대신 displayTotalDistance(실시간 합산) 사용
-            Checkpoint.nextLocation(totalDistanceKM: displayTotalDistance).targetDistanceKM - displayTotalDistance
-        }
+        // 💡 totalDistanceKM 대신 displayTotalDistance(실시간 합산) 사용
+        Checkpoint.nextLocation(totalDistanceKM: displayTotalDistance).targetDistanceKM - displayTotalDistance
+    }
     
     private func deleteFriend() async {
         
@@ -62,10 +62,11 @@ struct HomeView: View {
         do {
             try await cloudManager.deleteRoom(roomID: roomID)
             
-            user.roomID = nil
-            user.totalDistanceKM = 0.0
-            user.liveDistanceKM = 0.0
+            let freshUser = try await cloudManager.fetchUser(userID: user.id)
+            
+            user = freshUser
             user.isRunning = false
+            user.liveDistanceKM = 0.0
         } catch {
             print(error)
         }
@@ -243,7 +244,7 @@ struct HomeView: View {
                     
                     Button(action: {
                         user.isRunning = true
-
+                        
                         
                         // 2. 바뀐 상태를 서버에 즉시 업데이트 (친구에게 푸시가 날아감!)
                         Task {
@@ -254,9 +255,9 @@ struct HomeView: View {
                                 print("☁️ [상태 변경 에러]: \(error)")
                             }
                         }
-
+                        
                         viewModel.syncedTotalDistanceKM = totalDistanceKM
-
+                        
                         withAnimation(.easeInOut) {
                             viewModel.startCountdownPhase(currentUser: user)
                         }
@@ -355,7 +356,7 @@ struct HomeView: View {
         .onChange(of: totalDistanceKM) { _, newValue in
             PhoneNetManager.shared.currentTotalDistanceKM = newValue
         }
-
+        
     }
 }
 
