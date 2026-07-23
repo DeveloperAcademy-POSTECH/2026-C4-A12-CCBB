@@ -116,16 +116,16 @@ struct PhoneRunningView: View {
                     
                     // 러닝 종료 버튼
                     Button(action: {
-                        user.totalDistanceKM += viewModel.liveRunningData.distanceKM
-                        
-                        // 실시간 변수 초기화 및 달리기 상태 종료
-                        user.liveDistanceKM = 0.0
-                        user.isRunning = false
-                        
-                        // 확실하게 최종 상태를 서버에 저장
-                        Task {
-                            try? await cloudManager.saveUser(user)
-                        }
+//                        user.totalDistanceKM += viewModel.liveRunningData.distanceKM
+//                        
+//                        // 실시간 변수 초기화 및 달리기 상태 종료
+//                        user.liveDistanceKM = 0.0
+//                        user.isRunning = false
+//                        
+//                        // 확실하게 최종 상태를 서버에 저장
+//                        Task {
+//                            try? await cloudManager.saveUser(user)
+//                        }
                         
                         viewModel.stopRunningOnPhone(currentUser: $user, cloudManager: cloudManager)
                     }) {
