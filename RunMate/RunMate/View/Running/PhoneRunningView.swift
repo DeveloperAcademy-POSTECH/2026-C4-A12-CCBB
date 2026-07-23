@@ -28,7 +28,7 @@ struct PhoneRunningView: View {
                     // (현재 거리 / 목표 거리)
                     CustomProgressBar(
                         currentValue: viewModel.liveRunningData.distanceKM,
-                        targetValue: checkpoint.targetDistanceKM
+                        targetValue: Checkpoint.nextLocation(totalDistanceKM: viewModel.totalAccumulatedDistanceKM).targetDistanceKM
                     )
                     .padding(.horizontal, 24)
                     .padding(.bottom, 24)
@@ -120,7 +120,7 @@ struct PhoneRunningView: View {
                     }
                 }
                 .frame(height: 350)
-    
+                
                 
                 Spacer()
                 
@@ -161,8 +161,8 @@ struct PhoneRunningView: View {
             }
             
             CountdownOverlayView(viewModel: viewModel, checkpoint: checkpoint)
-            .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
-            .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
+                .opacity(viewModel.isCountingDown ? 1.0 : 0.0)
+                .zIndex(1.0) // 다른 뷰보다 무조건 위에 그리도록 고정
         }
         .animation(.easeInOut(duration: 0.3), value: viewModel.isCountingDown)
         .onAppear {
@@ -194,7 +194,7 @@ struct CustomProgressBar: View {
                 Capsule()
                     .fill(Color.white)
                     .frame(width: geometry.size.width * progressRatio, height: 6)
-                    // 값이 바뀔 때 스무스하게 
+                // 값이 바뀔 때 스무스하게
                     .animation(.linear(duration: 0.5), value: currentValue)
             }
         }
@@ -204,24 +204,24 @@ struct CustomProgressBar: View {
 
 #Preview {
     PhoneRunningView(
-            viewModel: PhoneRunningViewModel(),
-            user: .constant(UserData(
-                id: "test_id",
-                nickname: "테스트유저",
-                inviteCode: "#000000",
-                totalDistanceKM: 0.0,
-                liveDistanceKM: 0.0,
-                isRunning: true,
-                roomID: nil
-            )), friend: UserData(
-                id: "preview-friend",
-                nickname: "젠",
-                inviteCode: "#654321",
-                totalDistanceKM: 0,
-                liveDistanceKM: 0,
-                isRunning: false,
-                roomID: "preview-room"
-            ),
-            checkpoint: .antarcticStation
-        )
+        viewModel: PhoneRunningViewModel(),
+        user: .constant(UserData(
+            id: "test_id",
+            nickname: "테스트유저",
+            inviteCode: "#000000",
+            totalDistanceKM: 0.0,
+            liveDistanceKM: 0.0,
+            isRunning: true,
+            roomID: nil
+        )), friend: UserData(
+            id: "preview-friend",
+            nickname: "젠",
+            inviteCode: "#654321",
+            totalDistanceKM: 0,
+            liveDistanceKM: 0,
+            isRunning: false,
+            roomID: "preview-room"
+        ),
+        checkpoint: .antarcticStation
+    )
 }
