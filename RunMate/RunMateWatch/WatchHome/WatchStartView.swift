@@ -31,7 +31,7 @@ struct WatchStartView: View {
                     screen = .start
                 }
             case .running:
-                WatchrunningView(viewModel: viewModel) {
+                WatchRunningView(viewModel: viewModel) {
                     screen = .finished
                 }
             case .countdown:
