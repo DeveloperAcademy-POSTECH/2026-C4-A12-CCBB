@@ -60,7 +60,9 @@ ex) <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&lo
     <td>Designer</td>
   </tr>
   <tr align="center">
-    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/
+jbbbin">@
+jbbbin</a></td>
     <td><a href="https://github.com/kiim672">@kiim672</a></td>
     <td><a href="https://github.com/frutacruda">@frutacruda</a></td>
     <td><a href="https://github.com/">@githubID</a></td>
