@@ -59,36 +59,67 @@ struct PhoneRunningView: View {
                 
                 // 캐릭터
                 // 나는 뛰고 친구는 안 뛰면 한 마리만
-                // 둘 다 뛰면 hstack으로
-                if user.isRunning && friend.isRunning {
-                    HStack(spacing: -80) {
-                        Character3DView(
-                            modelName: "character_running_light",
-                            yAngle: 30.0,
-                        )
-                        .frame(height: 350)
-                        .padding(.top, 16)
-                        .padding(.leading, 30)
-                        
-                        Character3DView(
-                            modelName: "character_running_light",
-                            yAngle: 30.0,
-                            partColors: [
-                                "Cap_modeling" : .blue,
-                            ]
-                        )
-                        .frame(height: 200)
-                        .padding(.top, 40)
-                        .padding(.trailing, -16)
+                ZStack {
+                    if viewModel.runningStatus == .start {
+                        if user.isRunning && friend.isRunning {
+                            HStack(spacing: -80) {
+                                Character3DView(
+                                    modelName: "character_running_light",
+                                    yAngle: 30.0,
+                                )
+                                .frame(height: 350)
+                                .padding(.top, 16)
+                                .padding(.leading, 30)
+                                
+                                Character3DView(
+                                    modelName: "character_running_light",
+                                    yAngle: 30.0,
+                                    partColors: [
+                                        "Cap_modeling" : .blue,
+                                    ]
+                                )
+                                .frame(height: 200)
+                                .padding(.top, 40)
+                                .padding(.trailing, -16)
+                            }
+                        } else if user.isRunning || friend.isRunning {
+                            Character3DView(
+                                modelName: "character_running_light",
+                                yAngle: 30.0,
+                            )
+                            .frame(height: 350)
+                            .padding(.top, 16)
+                        }
+                    } else if viewModel.runningStatus == .pause {
+                        if user.isRunning && friend.isRunning {
+                            HStack(spacing: -80) {
+                                Character3DView(
+                                    modelName: "character_main_2",
+                                    yAngle: 30.0,
+                                )
+                                .frame(height: 300)
+                                .padding(.top, 16)
+                                .padding(.leading, 30)
+                                
+                                Character3DView(
+                                    modelName: "character_main_1",
+                                    yAngle: 30.0,
+                                )
+                                .frame(height: 200)
+                                .padding(.top, 40)
+                                .padding(.trailing, -16)
+                            }
+                        } else if user.isRunning || friend.isRunning {
+                            Character3DView(
+                                modelName: "character_main_2",
+                                yAngle: 30.0,
+                            )
+                            .frame(height: 300)
+                            .padding(.top, 8)
+                        }
                     }
-                } else if user.isRunning || friend.isRunning {
-                    Character3DView(
-                        modelName: "character_running_light",
-                        yAngle: 30.0,
-                    )
-                    .frame(height: 350)
-                    .padding(.top, 16)
                 }
+                .frame(height: 350)
     
                 
                 Spacer()
@@ -188,7 +219,7 @@ struct CustomProgressBar: View {
                 inviteCode: "#654321",
                 totalDistanceKM: 0,
                 liveDistanceKM: 0,
-                isRunning: true,
+                isRunning: false,
                 roomID: "preview-room"
             ),
             checkpoint: .antarcticStation
