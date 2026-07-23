@@ -1,9 +1,12 @@
 # 2026-C4-A12-CCBB
 
-# :iphone: [Project/App Name]
-[Logo/Cover Image]
+# :iphone: PacePort
+<img width="256" height="256" alt="AppIcon" src="https://github.com/user-attachments/assets/84893aed-44a8-4d41-9110-832ce268626d" />
 
-[App statement]
+
+**[App statement]**
+
+[혼자 달리는 러너]가 [친구들과 뛴 거리를 합산해 가상의 세계 여행을 떠나는 경험]을 통해 [꾸준히 달리는 습관]을 얻도록 도와주는 앱
 
 ## :fireworks: Screenshots
 
@@ -31,4 +34,40 @@ ex) <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&lo
 
 ## :people_hugging: Authors
 
-@username, @username, @username, @username, @username, @username
+<table>
+  <tr align="center">
+    <td width="200"><b>빈 BIN</b></td>
+    <td width="200"><b>젠 Zen</b></td>
+    <td width="200"><b>하르딘 Jardín</b></td>
+    <td width="200"><b>비비 BIBI</b></td>
+    <td width="200"><b>루크 Luke</b></td>
+    <td width="200"><b>클레어 Claire</b></td>
+  </tr>
+  <tr align="center">
+    <td><img src="https://github.com/user-attachments/assets/9fe3813a-6a35-4f8a-a4b0-1cb9b9bcd485" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/ae203c97-2c27-49bc-abcc-73a895316a45" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/6c7735bb-ad59-45cd-82aa-9d13045d034d" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/6a0f6ba2-dfa1-4e0c-b6f8-c09f0cdc2372" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/f78e11db-cb83-4e32-b0e8-7b77f8b47e6f" width="150"></td>
+    <td><img src="https://github.com/user-attachments/assets/ef6f3393-ff1e-44c2-8e93-4056cd11704c" width="150"></td>
+  </tr>
+  <tr align="center">
+    <td>iOS Developer</td>
+    <td>iOS Developer</td>
+    <td>iOS Developer</td>
+    <td>Designer</td>
+    <td>Designer</td>
+    <td>Designer</td>
+  </tr>
+  <tr align="center">
+    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/kiim672">@kiim672</a></td>
+    <td><a href="https://github.com/frutacruda">@frutacruda</a></td>
+    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/">@githubID</a></td>
+  </tr>
+</table>
+
+
+

@@ -34,9 +34,13 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     private var lastSystemDistanceKM: Double = 0.0
     private var pausedDistanceOffsetKM: Double = 0.0
     
+    private var initialTotalDistance: Double = 0.0
+    
     private var achievedCheckpointIds: Set<String> = [] // 이번 러닝 세션 중에 이미 달성해서 팝업을 띄운 체크포인트 ID들을 저장 (중복 팝업 방지)
     @Published var activeCheckpoint: Checkpoint? // 현재 화면에 띄워줄 활성화된 체크포인트 데이터 정보
     
+    // 러닝 시작 전 HomeView에서 세팅해주는 기존 누적 거리 (나 + 친구, 워치 동기화 전송용)
+    var syncedTotalDistanceKM: Double = 0.0
     // 사용자의 기존 누적 거리 + 이번 러닝 실시간 거리 = '총 누적 거리'
     // (예시 코드이므로 정원님의 실제 유저 DB 누적 거리 변수명에 맞게 조정하세요!)
     var totalAccumulatedDistanceKM: Double {
@@ -169,6 +173,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                         self.isCountingDown = false
                         
                         self.startTimer()
+                        self.sendTotalDistanceToWatch()
                     }
                 } else if let error = error {
                     print("빌더 개시 실패: \(error.localizedDescription)")
@@ -182,7 +187,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             }
         }
     }
-
+    
     // 러닝 일시정지
     func pauseRunningOnPhone() {
         guard let workoutSession = workoutSession else { return }
@@ -192,10 +197,10 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         
         // 일시정지하는 순간, 시스템이 들고 있는 최종 거리 백업
         if let distanceType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning),
-                   let statistics = workoutBuilder?.statistics(for: distanceType) {
-                    let meters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0
-                    self.lastSystemDistanceKM = meters / 1000.0
-                }
+           let statistics = workoutBuilder?.statistics(for: distanceType) {
+            let meters = statistics.sumQuantity()?.doubleValue(for: .meter()) ?? 0.0
+            self.lastSystemDistanceKM = meters / 1000.0
+        }
         
         //workoutBuilder?.dataSource = nil
         workoutSession.pause()
@@ -204,7 +209,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             self.runningStatus = .pause
         }
     }
-
+    
     // 러닝 재개
     func resumeRunningOnPhone() {
         guard let workoutSession = workoutSession else { return }
@@ -248,7 +253,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         
         // 4. 앱 내 로컬 유저 상태 업데이트 (누적 거리 증가 & 실시간 데이터 초기화)
         DispatchQueue.main.async {
-            currentUser.wrappedValue.totalDistanceKM += runDistance
+            currentUser.wrappedValue.totalDistanceKM = self.initialTotalDistance + runDistance
             currentUser.wrappedValue.liveDistanceKM = 0.0
             currentUser.wrappedValue.isRunning = false
         }
@@ -319,27 +324,66 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         }
     }
     
+    private let cloudManager = CloudKitManager()
+        var currentUserID: String = "" // 시작할 때 주입받을 변수
+    
+    private var saveCounter = 0
+    
     // 타이머 시작
     func startTimer() {
-        timer?.invalidate() // 중복 방지
-        
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
-            guard let self = self else { return }
-            
-            // 💡 3. 철저한 방어벽: 일시정지(.pause) 상태거나 종료 상태면 초를 올리지 않음
-            guard self.runningStatus == .start else { return }
-            
-            self.secondsElapsed += 1
-            
-            let mins = self.secondsElapsed / 60
-            let secs = self.secondsElapsed % 60
-            
-            DispatchQueue.main.async {
-                self.liveRunningData.durationString = String(format: "%02d:%02d", mins, secs)
+            timer?.invalidate() // 중복 방지
+            saveCounter = 0
+             
+            timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+                guard let self = self else { return }
+                 
+                guard self.runningStatus == .start else { return }
+                 
+                self.secondsElapsed += 1
+                self.saveCounter += 1
+                 
+                // 💡 5초마다 서버로 현재 실시간 거리 전송!
+                if self.saveCounter >= 5 {
+                    self.saveCounter = 0
+                    
+                    let currentLiveDist = self.liveRunningData.distanceKM
+                    print("🔥 [뷰모델 타이머] 5초 주기 서버 동기화 시도: \(currentLiveDist)km")
+                    
+                    Task {
+                        do {
+                            // 1. 현재 서버에서 내 정보를 가져옴
+                            var myUserData = try await self.cloudManager.fetchUser(userID: self.currentUserID)
+                            
+                            // 2. 실시간 거리만 최신값으로 바꿔서
+                            myUserData.liveDistanceKM = currentLiveDist
+                            
+                            // 3. 서버에 저장 (이때 친구 폰으로 푸시가 날아감!)
+                            try await self.cloudManager.saveUser(myUserData)
+                            print("☁️ [5초 갱신 성공] 서버에 liveDistanceKM: \(currentLiveDist)km 업로드 완료!")
+                        } catch {
+                            print("❌ [5초 갱신 실패]: \(error)")
+                        }
+                    }
+                }
+                 
+                let mins = self.secondsElapsed / 60
+                let secs = self.secondsElapsed % 60
+                 
+                DispatchQueue.main.async {
+                    self.liveRunningData.durationString = String(format: "%02d:%02d", mins, secs)
+                }
             }
         }
-    }
     
+    // 러닝 시작 시 워치에 기존 누적 거리를 동기화 (워치 체크포인트 판정용)
+    private func sendTotalDistanceToWatch() {
+        guard WCSession.default.activationState == .activated else { return }
+        let message: [String: Any] = ["totalDistanceKM": syncedTotalDistanceKM]
+        WCSession.default.sendMessage(message, replyHandler: nil) { error in
+            print("워치로 누적거리 전달 실패: \(error.localizedDescription)")
+        }
+    }
+
     private func sendStopSignalToWatch() {
         guard WCSession.default.activationState == .activated else { return }
         let command = ["command": "STOP_WORKOUT"]
@@ -347,9 +391,12 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
             print("워치로 정지 신호 전달 실패: \(error.localizedDescription)")
         }
     }
-    
+
     // 러닝 시작 버튼 클릭 시 실행되는 함수
-    func startCountdownPhase() {
+    func startCountdownPhase(currentUser: UserData) {
+        self.currentUserID = currentUser.id // ID 저장
+        self.initialTotalDistance = currentUser.totalDistanceKM
+        
         DispatchQueue.main.async {
             self.countdownSeconds = 3
             self.isCountingDown = true
