@@ -44,8 +44,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     // 사용자의 기존 누적 거리 + 이번 러닝 실시간 거리 = '총 누적 거리'
     // (예시 코드이므로 정원님의 실제 유저 DB 누적 거리 변수명에 맞게 조정하세요!)
     var totalAccumulatedDistanceKM: Double {
-        let previousUserDistance = 15.0 // DB에서 가져온 기존 총 누적 거리 가정
-        return previousUserDistance + liveRunningData.distanceKM
+        return self.initialTotalDistance + liveRunningData.distanceKM
     }
     
     override init() {
