@@ -348,7 +348,7 @@ struct HomeView: View {
         liveDistanceKM: 0,
         isRunning: true,
         roomID: "preview-room"
-    ), checkpoint: .sahara,
+    ), checkpoint: .antarcticStation,
              viewModel: PhoneRunningViewModel()
     )
 }
