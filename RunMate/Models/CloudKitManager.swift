@@ -14,24 +14,24 @@ final class CloudKitManager {
     func saveUser(_ user: UserData) async throws {
         let recordID = CKRecord.ID(recordName: user.id)
         let record: CKRecord
-
+        
         do {
             // 기존 유저면 먼저 CloudKit에서 가져옴
             record = try await database.record(for: recordID)
-
+            
         } catch let error as CKError where error.code == .unknownItem {
             // 처음 가입한 유저면 새 레코드 생성
             record = CKRecord(
                 recordType: CloudSchema.RecordType.userData,
                 recordID: recordID
             )
-
+            
         } catch {
             throw error
         }
-
+        
         updateUserRecord(record, from: user)
-
+        
         try await database.save(record)
     }
     private func updateUserRecord(
@@ -43,7 +43,7 @@ final class CloudKitManager {
         record[CloudSchema.Field.totalDistanceKM] = user.totalDistanceKM
         record[CloudSchema.Field.liveDistanceKM] = user.liveDistanceKM
         record[CloudSchema.Field.isRunning] = user.isRunning
-
+        
         if let roomID = user.roomID {
             record[CloudSchema.Field.roomID] = roomID
         } else {
@@ -87,9 +87,9 @@ final class CloudKitManager {
             isRunning: false,
             roomID: nil
         )
-
+        
         try await saveUser(user)
-
+        
         return user
     }
     
@@ -97,14 +97,14 @@ final class CloudKitManager {
     func fetchUser(userID: String) async throws -> UserData {
         let recordID = CKRecord.ID(recordName: userID)
         let record = try await database.record(for: recordID)
-
+        
         guard let user = makeUserData(from: record) else {
             throw CloudKitError.invalidUserRecord
         }
-
+        
         return user
     }
-
+    
     //cloutkit정보들을 데이터로 받아오기
     private func makeUserData(from record: CKRecord) -> UserData? {
         guard
@@ -116,7 +116,7 @@ final class CloudKitManager {
         else {
             return nil
         }
-
+        
         return UserData(
             id: record.recordID.recordName,
             nickname: nickname,
@@ -131,88 +131,88 @@ final class CloudKitManager {
         let record = makeRoomRecord(from: room)
         try await database.save(record)
     }
-
+    
     func createRoom(
         host: UserData,
         friendInviteCode: String
     ) async throws -> UserData {
         let friend = try await fetchUser(inviteCode: friendInviteCode)
-
+        
         guard host.id != friend.id else {
             throw CloudKitError.cannotAddMyself
         }
-
+        
         guard host.roomID == nil, friend.roomID == nil else {
             throw CloudKitError.userAlreadyInRoom
         }
-
+        
         let room = RoomData(
             id: UUID().uuidString,
             hostUserID: host.id,
             friendUserID: friend.id,
             status: .connected
         )
-
+        
         var updatedHost = host
         updatedHost.roomID = room.id
-
+        
         var updatedFriend = friend
         updatedFriend.roomID = room.id
-
+        
         try await saveRoom(room)
         try await saveUser(updatedHost)
         try await saveUser(updatedFriend)
-
+        
         return updatedHost
     }
-
+    
     func fetchUser(inviteCode: String) async throws -> UserData {
         let predicate = NSPredicate(
             format: "%K == %@",
             CloudSchema.Field.inviteCode,
             inviteCode
         )
-
+        
         let query = CKQuery(
             recordType: CloudSchema.RecordType.userData,
             predicate: predicate
         )
-
+        
         let (results, _) = try await database.records(
             matching: query,
             resultsLimit: 1
         )
-
+        
         guard let (_, result) = results.first else {
             throw CloudKitError.userNotFound
         }
-
+        
         let record = try result.get()
-
+        
         guard let user = makeUserData(from: record) else {
             throw CloudKitError.invalidUserRecord
         }
-
+        
         return user
     }
-
+    
     private func makeRoomRecord(from room: RoomData) -> CKRecord {
         let record = CKRecord(
             recordType: CloudSchema.RecordType.roomData,
             recordID: CKRecord.ID(recordName: room.id)
         )
-
+        
         record[CloudSchema.Field.hostUserID] = room.hostUserID
         record[CloudSchema.Field.friendUserID] = room.friendUserID
         record[CloudSchema.Field.roomStatus] = room.status.rawValue
-
+        
         return record
     }
     
     func fetchRoom(roomID: String) async throws -> RoomData {
         let recordID = CKRecord.ID(recordName: roomID)
         let record = try await database.record(for: recordID)
-
+        
         guard
             let hostUserID = record[CloudSchema.Field.hostUserID] as? String,
             let statusRaw = record[CloudSchema.Field.roomStatus] as? String,
@@ -220,7 +220,7 @@ final class CloudKitManager {
         else {
             throw CloudKitError.invalidRoomRecord
         }
-
+        
         return RoomData(
             id: record.recordID.recordName,
             hostUserID: hostUserID,
@@ -229,7 +229,7 @@ final class CloudKitManager {
         )
     }
     
-
+    
     // 유저의 누적 거리를 CloudKit에 업데이트
     func updateUserTotalDistance(userID: String, newTotalDistance: Double) async throws {
         let recordID = CKRecord.ID(recordName: userID)
@@ -241,7 +241,7 @@ final class CloudKitManager {
         
         try await database.save(record)
     }
-
+    
     // 개별 러닝 기록(RecordView 표시용)을 CloudKit에 저장
     func saveRunRecord(userID: String, distance: Double, duration: Int, pace: String) async throws {
         let record = CKRecord(recordType: "RunRecord")
@@ -256,72 +256,78 @@ final class CloudKitManager {
     
     
     func fetchRunRecords(userID: String) async throws -> [RunRecord] {
-        let predicate = NSPredicate(
-            format: "%K == %@",
-            "userID",
-            userID
-        )
-
-        let query = CKQuery(
-            recordType: "RunRecord",
-            predicate: predicate
-        )
-
-        query.sortDescriptors = [
-            NSSortDescriptor(key: "createdAt", ascending: false)
-        ]
-
-        let (results, _) = try await database.records(
-            matching: query
-        )
-
-        return try results.compactMap { _, result in
-            let record = try result.get()
-
-            guard
-                let distance = record["distanceKM"] as? Double,
-                let duration = record["durationSeconds"] as? Int,
-                let pace = record["pace"] as? String,
-                let createdAt = record["createdAt"] as? Date
-            else {
-                return nil
-            }
-
-            return RunRecord(
-                id: record.recordID.recordName,
-                userID: userID,
-                distance: distance,
-                duration: duration,
-                pace: pace,
-                createdAt: createdAt
+            let predicate = NSPredicate(
+                format: "%K == %@",
+                "userID",
+                userID
             )
+            
+            let query = CKQuery(
+                recordType: "RunRecord",
+                predicate: predicate
+            )
+            
+            query.sortDescriptors = [
+                NSSortDescriptor(key: "createdAt", ascending: false)
+            ]
+            
+            let (results, _) = try await database.records(
+                matching: query
+            )
+            
+            return try results.compactMap { _, result in
+                let record = try result.get()
+                
+                // 💡 핵심 수정 부분: 숫자는 무조건 NSNumber로 먼저 받아야 0이 들어와도 안 튕깁니다!
+                guard
+                    let distanceNum = record["distanceKM"] as? NSNumber,
+                    let durationNum = record["durationSeconds"] as? NSNumber,
+                    let pace = record["pace"] as? String,
+                    let createdAt = record["createdAt"] as? Date
+                else {
+                    print("⚠️ 파싱 실패 (이 데이터는 화면에 안 뜸): \(record.recordID.recordName)")
+                    return nil
+                }
+                
+                return RunRecord(
+                    id: record.recordID.recordName,
+                    userID: userID,
+                    distance: distanceNum.doubleValue, // NSNumber를 안전하게 Double로!
+                    duration: durationNum.intValue,    // NSNumber를 안전하게 Int로!
+                    pace: pace,
+                    createdAt: createdAt
+                )
+            }
         }
-    }
     
     func deleteRoom(roomID: String) async throws {
-
+        
         // 1. 방 정보 가져오기
         let room = try await fetchRoom(roomID: roomID)
-
+        
         // 2. 두 유저 가져오기
         var host = try await fetchUser(userID: room.hostUserID)
-
+        
         guard let friendID = room.friendUserID else {
             throw CloudKitError.invalidRoomRecord
         }
-
+        
         var friend = try await fetchUser(userID: friendID)
-
+        
         // 3. 내 RunRecord 삭제
         try await deleteRunRecords(userID: host.id)
-
+        
         // 4. 친구 RunRecord 삭제
         try await deleteRunRecords(userID: friend.id)
-
+        
         // 5. Room 삭제
         let roomRecordID = CKRecord.ID(recordName: roomID)
         _ = try await database.deleteRecord(withID: roomRecordID)
-
+        
+        
+        
+        host.inviteCode = makeInviteCode()
+        friend.inviteCode = makeInviteCode()
         
         // 6. roomID 제거
         host.totalDistanceKM = 0
@@ -329,31 +335,33 @@ final class CloudKitManager {
         
         host.roomID = nil
         friend.roomID = nil
-
+        
+        
+        
         // 7. User 저장
         try await saveUser(host)
         try await saveUser(friend)
     }
     
     private func deleteRunRecords(userID: String) async throws {
-
+        
         let predicate = NSPredicate(
             format: "%K == %@",
             "userID",
             userID
         )
-
+        
         let query = CKQuery(
             recordType: "RunRecord",
             predicate: predicate
         )
-
+        
         let (results, _) = try await database.records(matching: query)
-
+        
         for (_, result) in results {
-
+            
             let record = try result.get()
-
+            
             _ = try await database.deleteRecord(
                 withID: record.recordID
             )
