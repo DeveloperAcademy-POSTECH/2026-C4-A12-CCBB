@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-struct WatchrunningView: View {
+struct WatchRunningView: View {
     @ObservedObject var viewModel: WatchRunningViewModel
     var onFinished: () -> Void = {}
 
@@ -51,10 +51,13 @@ struct WatchrunningView: View {
             }
             .padding(.top, 8)
 
+            // 캐릭터
             Image("character_mockup")
                 .resizable()
                 .frame(width: 71, height: 101)
                 .padding(.top, 3)
+//            WatchLoopPlayerView(videoName: "Run_01", videoExtension: "mov")
+//                        .frame(width: 100, height: 100)
 
             HStack(alignment: .lastTextBaseline, spacing: 3) {
                 Text(String(format: "%.2f", viewModel.liveRunningData.distanceKM))
@@ -73,5 +76,5 @@ struct WatchrunningView: View {
 }
 
 #Preview {
-    WatchrunningView(viewModel: WatchRunningViewModel())
+    WatchRunningView(viewModel: WatchRunningViewModel())
 }
