@@ -42,9 +42,10 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     // 러닝 시작 전 HomeView에서 세팅해주는 기존 누적 거리 (나 + 친구, 워치 동기화 전송용)
     var syncedTotalDistanceKM: Double = 0.0
     // 사용자의 기존 누적 거리 + 이번 러닝 실시간 거리 = '총 누적 거리'
-    // (예시 코드이므로 정원님의 실제 유저 DB 누적 거리 변수명에 맞게 조정하세요!)
     var totalAccumulatedDistanceKM: Double {
-        return self.initialTotalDistance + liveRunningData.distanceKM
+        //let previousUserDistance = self.totalDistanceKM // DB에서 가져온 기존 총 누적 거리 가정
+        //return previousUserDistance + liveRunningData.distanceKM
+        return initialTotalDistance + liveRunningData.distanceKM
     }
     
     override init() {
@@ -309,16 +310,24 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         // 내 총 누적 거리를 기반으로, Checkpoint 파일에서 '현재 위치'를 계산해옵니다.
         let currentLoc = Checkpoint.currentLocation(totalDistanceKM: self.totalAccumulatedDistanceKM)
         
+        let accumulated = self.totalAccumulatedDistanceKM
+        print("DEBUG 🔍 기존 누적: \(initialTotalDistance)km | 이번 러닝: \(liveRunningData.distanceKM)km | 총합: \(accumulated)km")
+        print("DEBUG 📍 판정된 위치: \(currentLoc.id)")
+        
         // 출발지인 서울(0km)이 아니고, 이번 달리기 판에서 '처음으로 도달한' 도시라면?
         if currentLoc != .seoul && !achievedCheckpointIds.contains(currentLoc.id) {
+            self.achievedCheckpointIds.insert(currentLoc.id)
+            
             DispatchQueue.main.async {
-                // 중복으로 뜨지 않게 저장소에 넣고
-                self.achievedCheckpointIds.insert(currentLoc.id)
-                // 팝업에 띄울 도시 정보를 세팅한 뒤
-                self.activeCheckpoint = currentLoc
+                // 1단계: 달성 축하 팝업을 먼저 부드럽게 오픈!
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    self.runningStatus = .checkpoint
+                }
                 
-                // 🔥 상태를 .checkpoint로 바꿔 화면을 전환합니다!
-                self.runningStatus = .checkpoint
+                // 2단계: 팝업이 뜬 0.2초 뒤 배경 및 명칭 변경 (팝업 뒤에서 스무스하게 사막으로 교체됨)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    self.activeCheckpoint = currentLoc
+                }
             }
         }
     }
@@ -395,6 +404,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
     func startCountdownPhase(currentUser: UserData) {
         self.currentUserID = currentUser.id // ID 저장
         self.initialTotalDistance = currentUser.totalDistanceKM
+        self.syncedTotalDistanceKM = currentUser.totalDistanceKM // 워치 전송용 저장
         
         DispatchQueue.main.async {
             self.countdownSeconds = 3
