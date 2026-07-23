@@ -26,10 +26,12 @@ Attach videos if you are available
 
 ## :sparkles: Skills & Tech Stack
 
-ex) <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&logoColor=white"/>, SwiftUI
+![Swift](https://img.shields.io/badge/swift-F54A2A?style=for-the-badge&logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-F05138?style=flat-square&logo=swift&logoColor=white)
 
-위와 같이 배지를 사용하여 더 풍성한 Readme를 만들 수 있습니다.
-[참조](https://shields.io/)
+
+![HealthKit](https://img.shields.io/badge/HealthKit-%23000000?style=flat-square&logo=apple&logoColor=white)
+![CloudKit](https://img.shields.io/badge/CloudKit-%23000000?style=flat-square&logo=apple&logoColor=white)
 
 
 ## :people_hugging: Authors
