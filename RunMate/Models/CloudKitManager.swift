@@ -256,49 +256,49 @@ final class CloudKitManager {
     
     
     func fetchRunRecords(userID: String) async throws -> [RunRecord] {
-            let predicate = NSPredicate(
-                format: "%K == %@",
-                "userID",
-                userID
-            )
+        let predicate = NSPredicate(
+            format: "%K == %@",
+            "userID",
+            userID
+        )
+        
+        let query = CKQuery(
+            recordType: "RunRecord",
+            predicate: predicate
+        )
+        
+        query.sortDescriptors = [
+            NSSortDescriptor(key: "createdAt", ascending: false)
+        ]
+        
+        let (results, _) = try await database.records(
+            matching: query
+        )
+        
+        return try results.compactMap { _, result in
+            let record = try result.get()
             
-            let query = CKQuery(
-                recordType: "RunRecord",
-                predicate: predicate
-            )
-            
-            query.sortDescriptors = [
-                NSSortDescriptor(key: "createdAt", ascending: false)
-            ]
-            
-            let (results, _) = try await database.records(
-                matching: query
-            )
-            
-            return try results.compactMap { _, result in
-                let record = try result.get()
-                
-                // 💡 핵심 수정 부분: 숫자는 무조건 NSNumber로 먼저 받아야 0이 들어와도 안 튕깁니다!
-                guard
-                    let distanceNum = record["distanceKM"] as? NSNumber,
-                    let durationNum = record["durationSeconds"] as? NSNumber,
-                    let pace = record["pace"] as? String,
-                    let createdAt = record["createdAt"] as? Date
-                else {
-                    print("⚠️ 파싱 실패 (이 데이터는 화면에 안 뜸): \(record.recordID.recordName)")
-                    return nil
-                }
-                
-                return RunRecord(
-                    id: record.recordID.recordName,
-                    userID: userID,
-                    distance: distanceNum.doubleValue, // NSNumber를 안전하게 Double로!
-                    duration: durationNum.intValue,    // NSNumber를 안전하게 Int로!
-                    pace: pace,
-                    createdAt: createdAt
-                )
+            // 💡 핵심 수정 부분: 숫자는 무조건 NSNumber로 먼저 받아야 0이 들어와도 안 튕깁니다!
+            guard
+                let distanceNum = record["distanceKM"] as? NSNumber,
+                let durationNum = record["durationSeconds"] as? NSNumber,
+                let pace = record["pace"] as? String,
+                let createdAt = record["createdAt"] as? Date
+            else {
+                print("⚠️ 파싱 실패 (이 데이터는 화면에 안 뜸): \(record.recordID.recordName)")
+                return nil
             }
+            
+            return RunRecord(
+                id: record.recordID.recordName,
+                userID: userID,
+                distance: distanceNum.doubleValue, // NSNumber를 안전하게 Double로!
+                duration: durationNum.intValue,    // NSNumber를 안전하게 Int로!
+                pace: pace,
+                createdAt: createdAt
+            )
         }
+    }
     
     func deleteRoom(roomID: String) async throws {
         
@@ -407,5 +407,46 @@ extension CloudKitManager {
         } catch {
             print("❌ 구독 실패: \(error)")
         }
+    }
+    
+    // 💡 1. 수정된 구독 함수 (UserData 대신 RunEvent 감시)
+    func subscribeToFriendRunning(friendID: String) async {
+        let subscriptionID = "run_event_\(friendID)"
+        
+        do {
+            _ = try await database.subscription(for: subscriptionID)
+            return // 이미 구독 중이면 패스
+        } catch { }
+        
+        // 감시 조건: 이벤트를 보낸 사람(senderID)이 '내 친구'일 때!
+        let predicate = NSPredicate(format: "senderID == %@", friendID)
+        
+        let subscription = CKQuerySubscription(
+            recordType: "RunEvent", // ⭐️ 갱신되는 UserData가 아닌 새 이벤트 레코드
+            predicate: predicate,
+            subscriptionID: subscriptionID,
+            options: [.firesOnRecordCreation] // ⭐️ 업데이트가 아니라 '처음 만들어질 때' 딱 한 번만 발동!
+        )
+        
+        let notificationInfo = CKSubscription.NotificationInfo()
+        notificationInfo.title = "PacePort"
+        notificationInfo.alertBody = "친구가 러닝을 시작했어요!"
+        notificationInfo.soundName = "default"
+        
+        subscription.notificationInfo = notificationInfo
+        
+        do {
+            try await database.save(subscription)
+            print("✅ 성공적으로 친구 러닝 알림을 구독했습니다! (구독대상 ID: \(friendID))")
+        } catch {
+            print("❌ 구독 실패: \(error.localizedDescription)")
+        }
+    }
+    
+    // 💡 2. 새로 추가하는 함수 (러닝 시작 시 알림 티켓 발급용)
+    func sendRunStartEvent(senderID: String) async throws {
+        let record = CKRecord(recordType: "RunEvent")
+        record["senderID"] = senderID
+        try await database.save(record)
     }
 }
