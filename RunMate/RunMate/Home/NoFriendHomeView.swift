@@ -92,9 +92,10 @@ struct NoFriendHomeView: View {
                                 .foregroundColor(.white)
                             
                             // 3D 캐릭터
-                            Image("character_face_Y_img")
-                                .resizable()
-                                .frame(width: 130, height: 120)
+                            Character3DView(
+                                modelName: "character_main_2",
+                            )
+                            .frame(height: 120)
                             
                             Text("0km")
                                 .font(.system(size: 16, weight: .bold))

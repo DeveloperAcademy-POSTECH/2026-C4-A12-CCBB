@@ -3,10 +3,7 @@
 # :iphone: PacePort
 <img width="256" height="256" alt="AppIcon" src="https://github.com/user-attachments/assets/84893aed-44a8-4d41-9110-832ce268626d" />
 
-
-**[App statement]**
-
-[혼자 달리는 러너]가 [친구들과 뛴 거리를 합산해 가상의 세계 여행을 떠나는 경험]을 통해 [꾸준히 달리는 습관]을 얻도록 도와주는 앱
+**[혼자 달리는 러너]가 [친구들과 뛴 거리를 합산해 가상의 세계 여행을 떠나는 경험]을 통해 [꾸준히 달리는 습관]을 얻도록 도와주는 앱**
 
 ## :fireworks: Screenshots
 
@@ -62,14 +59,12 @@ Attach videos if you are available
     <td>Designer</td>
   </tr>
   <tr align="center">
-    <td><a href="https://github.com/
-jbbbin">@
-jbbbin</a></td>
+    <td><a href="https://github.com/jbbbin">@jbbbin</a></td>
     <td><a href="https://github.com/kiim672">@kiim672</a></td>
     <td><a href="https://github.com/frutacruda">@frutacruda</a></td>
-    <td><a href="https://github.com/">@githubID</a></td>
-    <td><a href="https://github.com/">@githubID</a></td>
-    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/9BIBIBI">@9BIBIBI</a></td>
+    <td><a href="https://github.com/82twj">@82twj</a></td>
+    <td><a href="https://github.com/Claire-00">@Claire-00</a></td>
   </tr>
 </table>
 
