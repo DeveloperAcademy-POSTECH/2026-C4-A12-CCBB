@@ -67,69 +67,6 @@ struct PhoneRunningView: View {
                 
                 
                 // 캐릭터
-//                ZStack {
-//                    if viewModel.runningStatus == .start {
-//                        if user.isRunning && friend.isRunning {
-//                            HStack(spacing: -80) {
-//                                Character3DView(
-//                                    modelName: "character_running_light",
-//                                    yAngle: 30.0,
-//                                )
-//                                .frame(height: 350)
-//                                .padding(.top, 16)
-//                                .padding(.leading, 30)
-//                                
-//                                Character3DView(
-//                                    modelName: "character_running_light",
-//                                    yAngle: 30.0,
-//                                    partColors: [
-//                                        "Cap_modeling" : .blue,
-//                                    ]
-//                                )
-//                                .frame(height: 200)
-//                                .padding(.top, 40)
-//                                .padding(.trailing, -16)
-//                            }
-//                        } else if user.isRunning || friend.isRunning {
-//                            Character3DView(
-//                                modelName: "character_running_light",
-//                                yAngle: 30.0,
-//                            )
-//                            .frame(height: 350)
-//                            .padding(.top, 16)
-//                        }
-//                    } else if viewModel.runningStatus == .pause {
-//                        // 러닝 일시정지하면 캐릭터도 멈추기
-//                        if user.isRunning && friend.isRunning {
-//                            HStack(spacing: -80) {
-//                                Character3DView(
-//                                    modelName: "character_main_2",
-//                                    yAngle: 30.0,
-//                                )
-//                                .frame(height: 300)
-//                                .padding(.top, 16)
-//                                .padding(.leading, 30)
-//                                
-//                                Character3DView(
-//                                    modelName: "character_main_1",
-//                                    yAngle: 30.0,
-//                                )
-//                                .frame(height: 200)
-//                                .padding(.top, 40)
-//                                .padding(.trailing, -16)
-//                            }
-//                        } else if user.isRunning || friend.isRunning {
-//                            Character3DView(
-//                                modelName: "character_main_2",
-//                                yAngle: 30.0,
-//                            )
-//                            .frame(height: 300)
-//                            .padding(.top, 8)
-//                        }
-//                    }
-//                }
-//                .frame(height: 350)
-    
                 ZStack {
                     if viewModel.runningStatus == .pause {
                         if user.isRunning && friend.isRunning {
@@ -212,12 +149,12 @@ struct PhoneRunningView: View {
                 .padding(.bottom, 32)
             }
             
-            // 💡 3. 체크포인트 달성 팝업 오버레이 (상태가 .checkpoint일 때 위에 스무스하게 올림)
+            // 체크포인트 달성 팝업 오버레이 (상태가 .checkpoint일 때 위에 스무스하게 올림)
             if viewModel.runningStatus == .checkpoint {
                 CheckpointAchievementView(
-                    checkpoint: currentCheckpoint, // 💡 activeCheckpoint -> checkpoint 로 이름 변경
+                    checkpoint: currentCheckpoint,
                     onConfirm: {
-                        // 💡 viewModel 대신 확인 버튼 클릭 시 실행할 동작(다시 달리기 상태로 전환)을 전달
+                        // viewModel 대신 확인 버튼 클릭 시 실행할 동작(다시 달리기 상태로 전환)을 전달
                         withAnimation(.easeInOut) {
                             viewModel.runningStatus = .start
                         }
@@ -287,7 +224,7 @@ struct CustomProgressBar: View {
                 inviteCode: "#654321",
                 totalDistanceKM: 0,
                 liveDistanceKM: 0,
-                isRunning: false,
+                isRunning: true,
                 roomID: "preview-room"
             ),
             checkpoint: .machuPicchu
