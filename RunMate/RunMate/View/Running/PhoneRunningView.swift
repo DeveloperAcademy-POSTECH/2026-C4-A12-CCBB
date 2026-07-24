@@ -31,6 +31,11 @@ struct PhoneRunningView: View {
                 .transition(.opacity)
                 .animation(.easeInOut(duration: 0.5), value: currentCheckpoint.id)
             
+            // 딤
+            Color(hex: 0x191919)
+                .opacity(0.25)
+                .ignoresSafeArea()
+            
             VStack(spacing: 0) {
                 // 프로그레스 바 & 지역 이름
                 VStack(spacing: 0) {
@@ -227,6 +232,6 @@ struct CustomProgressBar: View {
                 isRunning: true,
                 roomID: "preview-room"
             ),
-            checkpoint: .machuPicchu
+            checkpoint: .seoul
         )
 }
