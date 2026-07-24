@@ -251,6 +251,9 @@ struct HomeView: View {
                             do {
                                 try await cloudManager.saveUser(user)
                                 print("☁️ [상태 변경] 러닝 시작! 서버에 isRunning = true 저장 완료")
+                                
+                                try await cloudManager.sendRunStartEvent(senderID: user.id)
+                                                                print("🎟️ [알림 티켓] 서버에 RunEvent 전송 완료!")
                             } catch {
                                 print("☁️ [상태 변경 에러]: \(error)")
                             }
@@ -352,6 +355,9 @@ struct HomeView: View {
         .onAppear {
             PhoneNetManager.shared.currentTotalDistanceKM = totalDistanceKM
             PhoneNetManager.shared.currentUserID = user.id
+            Task {
+                await cloudManager.subscribeToFriendRunning(friendID: friend.id)
+            }
         }
         .onChange(of: totalDistanceKM) { _, newValue in
             PhoneNetManager.shared.currentTotalDistanceKM = newValue
