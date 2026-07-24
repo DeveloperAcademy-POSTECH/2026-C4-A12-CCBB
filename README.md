@@ -62,14 +62,12 @@ Attach videos if you are available
     <td>Designer</td>
   </tr>
   <tr align="center">
-    <td><a href="https://github.com/
-jbbbin">@
-jbbbin</a></td>
+    <td><a href="https://github.com/jbbbin">@jbbbin</a></td>
     <td><a href="https://github.com/kiim672">@kiim672</a></td>
     <td><a href="https://github.com/frutacruda">@frutacruda</a></td>
-    <td><a href="https://github.com/">@githubID</a></td>
-    <td><a href="https://github.com/">@githubID</a></td>
-    <td><a href="https://github.com/">@githubID</a></td>
+    <td><a href="https://github.com/9BIBIBI">@9BIBIBI</a></td>
+    <td><a href="https://github.com/82twj">@82twj</a></td>
+    <td><a href="https://github.com/Claire-00">@Claire-00</a></td>
   </tr>
 </table>
 
