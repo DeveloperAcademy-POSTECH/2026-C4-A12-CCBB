@@ -102,7 +102,7 @@ struct RunMateConfirmAlert: View {
 }
 
 extension String {
-    /// 한글 조사 결합을 위한 공통 계산 프로퍼티 (true: 받침 있음, false: 받침 없음)
+    // 한글 조사 결합을 위한 공통 계산 프로퍼티 (true: 받침 있음, false: 받침 없음)
     private var hasBatchim: Bool {
         guard let lastChar = self.last else { return false }
         
@@ -114,17 +114,17 @@ extension String {
         return (unicodeVal - 0xAC00) % 28 != 0
     }
     
-    /// '은' 또는 '는'을 자동으로 붙여줍니다. (예: 젠은 / 루크는)
+    // '은' 또는 '는'을 자동으로 붙여줌
     var 은는: String {
         return self + (self.hasBatchim ? "은" : "는")
     }
     
-    /// '을' 또는 '를'을 자동으로 붙여줍니다. (예: 젠을 / 루크를)
+    // '을' 또는 '를'을 자동으로 붙여줌
     var 을를: String {
         return self + (self.hasBatchim ? "을" : "를")
     }
     
-    /// '이' 또는 '가'를 자동으로 붙여줍니다. (예: 젠이 / 루크가)
+    // '이' 또는 '가'를 자동으로 붙여줌
     var 이가: String {
         return self + (self.hasBatchim ? "이" : "가")
     }
@@ -136,7 +136,7 @@ extension String {
     ScrollView {
         VStack(spacing: 40) {
             
-            // 1️⃣ 케이스 1: 친구 등록 확인
+            // 케이스 1: 친구 등록 확인
             VStack(alignment: .leading) {
                 Text("Case 1: 친구 등록")
                     .font(.caption)
@@ -151,7 +151,7 @@ extension String {
                 )
             }
             
-            // 2️⃣ 케이스 2: 등록 실패 알림
+            // 케이스 2: 등록 실패 알림
             VStack(alignment: .leading) {
                 Text("Case 2: 등록 실패")
                     .font(.caption)
@@ -166,7 +166,7 @@ extension String {
                 )
             }
             
-            // 3️⃣ 케이스 3: 친구 삭제하기 (버튼 반전 및 빨간 글씨 스타일)
+            // 케이스 3: 친구 삭제하기 (버튼 반전 및 빨간 글씨 스타일)
             VStack(alignment: .leading) {
                 Text("Case 3: 친구 삭제하기 (isDestructive: true)")
                     .font(.caption)

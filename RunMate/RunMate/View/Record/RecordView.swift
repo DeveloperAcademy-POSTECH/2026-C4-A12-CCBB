@@ -105,7 +105,7 @@ struct RecordIView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
             do {
-                // 💡 꿀팁: async let을 쓰면 두 요청을 '동시에(병렬로)' 출발시킵니다.
+                // async let을 쓰면 두 요청을 '동시에(병렬로)' 출발시킵니다.
                 // 따로따로 기다리는 것보다 속도가 2배 빠릅니다!
                 async let myRecords = cloudManager.fetchRunRecords(userID: myUser.id)
                 async let friendRecords = cloudManager.fetchRunRecords(userID: friendUser.id)

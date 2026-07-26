@@ -66,7 +66,7 @@ struct FriendAddOverlay: View {
                         isPresented = false
                     }) {
                         Text("취소")
-                            .frame(maxWidth: .infinity, minHeight: 46) // 💡 프레임을 버튼 라벨 안으로 이동!
+                            .frame(maxWidth: .infinity, minHeight: 46) // 프레임을 버튼 라벨 안으로 이동!
                     }
                     .background(.gray.opacity(0.7), in: Capsule())
                     .foregroundStyle(.white)
