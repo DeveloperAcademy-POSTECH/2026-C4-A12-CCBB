@@ -24,7 +24,7 @@ enum Checkpoint: String, CaseIterable, Identifiable {
         case .seoul:            return 0.0
         case .sahara:           return 0.1 // 테스트용 500m
         case .machuPicchu:      return 0.2
-        case .pamukkale:        return 600.0
+        case .pamukkale:        return 0.3
         case .pinkSandBeach:    return 1200.0
         case .salarDeUyuni:     return 2500.0
         case .northernLights:   return 5000.0
