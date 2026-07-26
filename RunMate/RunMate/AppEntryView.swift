@@ -14,13 +14,18 @@ struct AppEntryView: View {
     @State private var user: UserData?
     @State private var errorMessage: String?
     @State private var friend: UserData?
+    @State private var isSplashFinished = false
     
     private let cloudManager = CloudKitManager()
     
     var body: some View {
         Group {
-            if currentUserID.isEmpty {
-                SplashView()
+            if !isSplashFinished {
+                SplashView(isFinished: $isSplashFinished)
+                
+            } else if currentUserID.isEmpty {
+                // 2단계: 스플래시는 끝났는데 로그인이 안 되어 있다면 닉네임 설정 화면으로
+                NamebuildView()
                 
             } else if let userBinding = Binding($user) {
                 if userBinding.wrappedValue.roomID == nil {

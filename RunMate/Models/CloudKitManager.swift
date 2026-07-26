@@ -320,6 +320,9 @@ final class CloudKitManager {
         // 4. 친구 RunRecord 삭제
         try await deleteRunRecords(userID: friend.id)
         
+        try await deleteRunEvents(userID: host.id)
+        try await deleteRunEvents(userID: friend.id)
+        
         // 5. Room 삭제
         let roomRecordID = CKRecord.ID(recordName: roomID)
         _ = try await database.deleteRecord(withID: roomRecordID)
@@ -365,6 +368,17 @@ final class CloudKitManager {
             _ = try await database.deleteRecord(
                 withID: record.recordID
             )
+        }
+    }
+    
+    private func deleteRunEvents(userID: String) async throws {
+        let predicate = NSPredicate(format: "senderID == %@", userID)
+        let query = CKQuery(recordType: "RunEvent", predicate: predicate)
+        
+        let (results, _) = try await database.records(matching: query)
+        for (_, result) in results {
+            let record = try result.get()
+            _ = try await database.deleteRecord(withID: record.recordID)
         }
     }
 }
