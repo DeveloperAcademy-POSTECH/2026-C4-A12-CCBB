@@ -12,19 +12,19 @@ enum Checkpoint: String, CaseIterable, Identifiable {
     case sahara = "사하라 사막"
     case machuPicchu = "마추픽추"
     case pamukkale = "파묵칼레"
-    case pinkSandBeach = "핑크샌드비치"
+    case pinkSandBeach = "핑크 샌드 비치"
     case salarDeUyuni = "우유니 사막"
     case northernLights = "아이슬란드"
-    case antarcticStation = "남극기지"
+    case antarcticStation = "남극 기지"
     
     var id: String { self.rawValue }
     
     var targetDistanceKM: Double {
         switch self {
         case .seoul:            return 0.0
-        case .sahara:           return 0.1 // 테스트용 500m
-        case .machuPicchu:      return 0.2
-        case .pamukkale:        return 0.3
+        case .sahara:           return 0.1 // 50
+        case .machuPicchu:      return 0.2 // 250
+        case .pamukkale:        return 0.3 // 600
         case .pinkSandBeach:    return 1200.0
         case .salarDeUyuni:     return 2500.0
         case .northernLights:   return 5000.0

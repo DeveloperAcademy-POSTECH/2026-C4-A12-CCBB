@@ -98,7 +98,7 @@ struct RegionMenuView: View {
     ZStack {
         Color.gray.ignoresSafeArea()
         RegionMenuView(
-            regions: ["서울", "수원", "전주", "여수", "부산", "도쿄", "알마티", "파리"],
+            regions: ["서울", "사하라 사막", "마추픽추", "파묵칼레","핑크 샌드 비치", "우유니 사막", "아이슬란드", "남극기지"],
             distances: [0, 30, 190, 330, 490, 1310, 8500, 9700],
             myDistance: 200,
             friendDistance: 100

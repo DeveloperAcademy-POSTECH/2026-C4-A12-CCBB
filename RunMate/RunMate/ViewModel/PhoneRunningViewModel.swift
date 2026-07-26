@@ -139,7 +139,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
         healthStore.execute(query)
     }
     
-    // MARK: HKWorkoutSession 기반 러닝 제어 함수
+    // HKWorkoutSession 기반 러닝 제어 함수
     // 러닝 시작
     func startRunningOnPhone() {
         secondsElapsed = 0
@@ -267,7 +267,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                 DispatchQueue.main.async {
                     self.fetchRunningHistory()
                     
-                    // ☁️ 6. CloudKit 데이터 저장 (누적 거리 업데이트 + 개별 러닝 기록 생성)
+                    // 6. CloudKit 데이터 저장 (누적 거리 업데이트 + 개별 러닝 기록 생성)
                     Task {
                         do {
                             // A. 유저 누적 거리 CloudKit 서버 저장
@@ -355,7 +355,7 @@ class PhoneRunningViewModel: NSObject, ObservableObject {
                     self.saveCounter = 0
                     
                     let currentLiveDist = self.liveRunningData.distanceKM
-                    print("🔥 [뷰모델 타이머] 5초 주기 서버 동기화 시도: \(currentLiveDist)km")
+                    print(" [뷰모델 타이머] 5초 주기 서버 동기화 시도: \(currentLiveDist)km")
                     
                     Task {
                         do {

@@ -85,19 +85,9 @@ struct RecordIView: View {
             
             ScrollView {
                 VStack(spacing: 20) {
-                    
-                    //                    HStack(spacing: -30) {
-                    //                        Character3DView(modelName: "character_main_Y")
-                    //                            .frame(height: 120)
-                    //                            .padding(.top, 20)
-                    //
-                    //                        Character3DView(modelName: "character_main_B")
-                    //                            .frame(height: 120)
-                    //                            .padding(.top, 20)
-                    //                    }
                     Image("character_two")
                         .resizable()
-                        .frame(width: 300, height: 200)
+                        .frame(width: 250, height: 150)
                     
                     RegionMenuView(regions: regions, distances: distances,myDistance: myUser.totalDistanceKM,
                                    friendDistance: friendUser.totalDistanceKM)
@@ -115,7 +105,7 @@ struct RecordIView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
             do {
-                // 💡 꿀팁: async let을 쓰면 두 요청을 '동시에(병렬로)' 출발시킵니다.
+                // async let을 쓰면 두 요청을 '동시에(병렬로)' 출발시킵니다.
                 // 따로따로 기다리는 것보다 속도가 2배 빠릅니다!
                 async let myRecords = cloudManager.fetchRunRecords(userID: myUser.id)
                 async let friendRecords = cloudManager.fetchRunRecords(userID: friendUser.id)

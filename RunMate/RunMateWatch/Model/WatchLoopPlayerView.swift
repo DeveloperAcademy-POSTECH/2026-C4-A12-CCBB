@@ -28,7 +28,7 @@ struct WatchLoopPlayerView: WKInterfaceObjectRepresentable {
         
         movieObject.setMovieURL(url)
         
-        // 💡 뷰가 렌더링된 뒤 비동기로 재생을 시작하도록 비동기 보장 처리
+        // 뷰가 렌더링된 뒤 비동기로 재생을 시작하도록 비동기 보장 처리
         DispatchQueue.main.async {
             movieObject.playFromBeginning()
         }
