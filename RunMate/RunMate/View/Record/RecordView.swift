@@ -85,19 +85,9 @@ struct RecordIView: View {
             
             ScrollView {
                 VStack(spacing: 20) {
-                    
-                    //                    HStack(spacing: -30) {
-                    //                        Character3DView(modelName: "character_main_Y")
-                    //                            .frame(height: 120)
-                    //                            .padding(.top, 20)
-                    //
-                    //                        Character3DView(modelName: "character_main_B")
-                    //                            .frame(height: 120)
-                    //                            .padding(.top, 20)
-                    //                    }
                     Image("character_two")
                         .resizable()
-                        .frame(width: 300, height: 200)
+                        .frame(width: 250, height: 150)
                     
                     RegionMenuView(regions: regions, distances: distances,myDistance: myUser.totalDistanceKM,
                                    friendDistance: friendUser.totalDistanceKM)

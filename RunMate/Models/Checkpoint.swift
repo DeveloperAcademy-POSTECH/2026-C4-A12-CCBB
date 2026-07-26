@@ -12,7 +12,7 @@ enum Checkpoint: String, CaseIterable, Identifiable {
     case sahara = "사하라 사막"
     case machuPicchu = "마추픽추"
     case pamukkale = "파묵칼레"
-    case pinkSandBeach = "핑크샌드비치"
+    case pinkSandBeach = "핑크 샌드 비치"
     case salarDeUyuni = "우유니 사막"
     case northernLights = "아이슬란드"
     case antarcticStation = "남극기지"
