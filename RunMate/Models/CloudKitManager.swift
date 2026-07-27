@@ -278,7 +278,7 @@ final class CloudKitManager {
         return try results.compactMap { _, result in
             let record = try result.get()
             
-            // 💡 핵심 수정 부분: 숫자는 무조건 NSNumber로 먼저 받아야 0이 들어와도 안 튕깁니다!
+            // 숫자는 무조건 NSNumber로 먼저 받아야 0이 들어와도 안 튕김
             guard
                 let distanceNum = record["distanceKM"] as? NSNumber,
                 let durationNum = record["durationSeconds"] as? NSNumber,
@@ -423,7 +423,7 @@ extension CloudKitManager {
         }
     }
     
-    // 💡 1. 수정된 구독 함수 (UserData 대신 RunEvent 감시)
+    // 1. 수정된 구독 함수 (UserData 대신 RunEvent 감시)
     func subscribeToFriendRunning(friendID: String) async {
         let subscriptionID = "run_event_\(friendID)"
         
@@ -436,10 +436,10 @@ extension CloudKitManager {
         let predicate = NSPredicate(format: "senderID == %@", friendID)
         
         let subscription = CKQuerySubscription(
-            recordType: "RunEvent", // ⭐️ 갱신되는 UserData가 아닌 새 이벤트 레코드
+            recordType: "RunEvent", // 갱신되는 UserData가 아닌 새 이벤트 레코드
             predicate: predicate,
             subscriptionID: subscriptionID,
-            options: [.firesOnRecordCreation] // ⭐️ 업데이트가 아니라 '처음 만들어질 때' 딱 한 번만 발동!
+            options: [.firesOnRecordCreation] // 업데이트가 아니라 '처음 만들어질 때' 딱 한 번만 발동!
         )
         
         let notificationInfo = CKSubscription.NotificationInfo()
@@ -457,7 +457,7 @@ extension CloudKitManager {
         }
     }
     
-    // 💡 2. 새로 추가하는 함수 (러닝 시작 시 알림 티켓 발급용)
+    // 2. 새로 추가하는 함수 (러닝 시작 시 알림 티켓 발급용)
     func sendRunStartEvent(senderID: String) async throws {
         let record = CKRecord(recordType: "RunEvent")
         record["senderID"] = senderID

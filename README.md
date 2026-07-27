@@ -7,9 +7,11 @@
 
 ## :fireworks: Screenshots
 
-<img width="2400" height="951" alt="iOS Hi-Fi" src="https://github.com/user-attachments/assets/a0220088-5af4-45d1-aa54-45cf6e8e13bd" />
+<img width="2400" height="951" alt="iOS Hi-Fi" src="https://github.com/user-attachments/assets/aa49fbb6-da8e-4ff7-a676-5803294edda3" />
 
-<img width="1640" height="448" alt="watchOS Hi-Fi" src="https://github.com/user-attachments/assets/a5fd9f8e-a103-4eaa-b380-8b265521a484" />
+<img width="3960" height="1029" alt="iOS_backgroundImg" src="https://github.com/user-attachments/assets/9bdf63cf-65e1-4ef7-a655-c2de2e0ad7f6" />
+
+<img width="1705" height="453" alt="watchOS Hi-Fi" src="https://github.com/user-attachments/assets/3bb30fb4-b8e6-4b8b-af8b-d274cab0f5d2" />
 
 
 

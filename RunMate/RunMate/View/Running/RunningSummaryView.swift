@@ -10,7 +10,6 @@ import SwiftUI
 struct RunningSummaryView: View {
     @Environment(\.dismiss) private var dismiss
     
-    // 이 모든 데이터를 동적으로 연결 필요
     let distanceKM: Double
     let durationSeconds: TimeInterval
     let paceString: String

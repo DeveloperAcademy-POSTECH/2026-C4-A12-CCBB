@@ -232,6 +232,6 @@ struct CustomProgressBar: View {
                 isRunning: true,
                 roomID: "preview-room"
             ),
-            checkpoint: .seoul
+            checkpoint: .pinkSandBeach
         )
 }

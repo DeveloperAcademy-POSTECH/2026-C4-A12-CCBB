@@ -13,7 +13,6 @@ struct CheckpointAchievementView: View {
     
     var body: some View {
         ZStack {
-            // 체크포인트 따라 이미지도 변경 필요
             Image(checkpoint.bgImageName)
                 .resizable()
                 .scaledToFill()
@@ -43,20 +42,9 @@ struct CheckpointAchievementView: View {
                 }
                 .padding(.bottom, 40)
                 
-                // 캐릭터 (일단 무조건 두 마리)
-//                HStack(spacing: -50) {
-//                    Character3DView(modelName: "character_main_Y")
-//                        .frame(height: 250)
-//                        .padding(.top, 20)
-//                    
-//                    Character3DView(modelName: "character_main_B")
-//                        .frame(height: 250)
-//                        .padding(.top, 20)
-//                }
                 Image("character_two")
                     .resizable()
                     .frame(width: 300, height: 200)
-                
                 
                 Spacer()
                 
